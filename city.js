@@ -1,8 +1,10 @@
 'use strict';
 // Дайын қала құрастырғыш (бастапқы қала және «кездейсоқ қала»)
 function genCity(seed,demo){
+  // үлгі қала 64×64, ол картаның ортасындағы 4×4 бөлікке түседі
+  const N0=64,M=48,ix=(x,z)=>gIx(x+M,z+M),can=(t,x,z,r)=>gCan(t,x+M,z+M,r),add=(t,x,z,r,v)=>gAdd(t,x+M,z+M,r,v);
   let s=seed||1;const R=()=>{s=(s*16807)%2147483647;return s/2147483647},pk=a=>a[Math.floor(R()*a.length)],sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  load({g:'',o:'',b:[]});const put=(id,x,z,r=0,v=0)=>BY[id]&&can(BY[id],x,z,r)?add(BY[id],x,z,r,v):null;
+  load({v:2,g:'',o:'',b:[]});const put=(id,x,z,r=0,v=0)=>BY[id]&&can(BY[id],x,z,r)?add(BY[id],x,z,r,v):null;
   // өзен
   const river=demo||R()>.35,rc=demo?3:1+Math.floor(R()*5);if(river)for(let z=0;z<54;z++){const c=rc*9+4.5+Math.sin(z*.23)*1.3;for(let x=0;x<N0;x++)if(Math.abs(x+.5-c)<2.1)G0[ix(x,z)]=1}
   // жолдар

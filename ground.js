@@ -1,6 +1,6 @@
 'use strict';
 // Жер беті: әр ұяшық = негіз (g) + үстіңгі қабат (o). Суретті 2D канваста саламыз.
-const N0=64,CS=64,CH=16;
+const N0=160,CS=64,CH=16,NC=N0/CH; // ең үлкен карта: 10×10 бөлік, әр бөлік 16×16
 const BASES=[['shop','Көгал'],['su','Су'],['qum','Құм'],['taqta','Шахмат тақта'],['kirpishj','Кірпіш төсем'],['tastos','Тас төсем'],['beton','Бетон алаң'],['agashtos','Ағаш төсем'],['topyraq','Топырақ'],['qar','Қар'],['muz','Мұз'],['asyl','Гүлді шалғын'],['oyu','Ою-өрнек төсем'],['tartan','Спорт жабыны'],['qiyrshyq','Қиыршық тас'],['mramor','Мәрмәр']];
 const OVERS=[null,['asfalt','Асфальт жол'],['toproad','Қара жол'],['tasjol','Тас жол'],['jayau','Жаяу жол'],['temirjol','Теміржол'],['otkel','Теміржол өткелі'],['velo','Велосипед жолы'],['alleya','Қызыл аллея'],['dangyl','Даңғыл (жасыл жолақ)']];
 const isRoad=o=>o==1||o==2||o==3||o==6||o==9,isRail=o=>o==5||o==6,isWalk=o=>o==4||o==7||o==8;
@@ -58,7 +58,7 @@ function paintCell(c,W,x,z){
       if(o==1||o==6||o==9){
         c.strokeStyle='#fff';c.lineWidth=2.6;const V=m==5||m==4||m==1,H=m==10||m==2||m==8;
         if(V||H){c.save();if(H){c.translate(CS,0);c.rotate(Math.PI/2)}
-          if(o==9){c.fillStyle='#eef0f0';c.fillRect(25,0,14,CS);c.fillStyle='#63b246';c.fillRect(27,0,10,CS);c.fillStyle='#ff7a9c';for(let k=0;k<4;k++){c.beginPath();c.arc(32,8+k*16,3,0,7);c.fill()}}
+          if(o==9){c.fillStyle='#eef0f0';c.fillRect(27,0,10,CS);c.fillStyle='#63b246';c.fillRect(28.5,0,7,CS);c.fillStyle='#ff7a9c';for(let k=0;k<4;k++){c.beginPath();c.arc(32,8+k*16,2.5,0,7);c.fill()}}
           else{c.setLineDash([11,10]);c.lineDashOffset=-5;c.beginPath();c.moveTo(32,0);c.lineTo(32,CS);c.stroke();c.setLineDash([])}
           c.restore();
           // жаяу өткел: көрші қиылыс болса
