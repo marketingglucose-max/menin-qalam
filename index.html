@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<title>Менің қалам</title>
+<meta name="claude:search" content="A free sandbox city-building game in Kazakh, in the style of Township but with no money, levels or timers. The player places about 400 isometric 3D buildings, roads, trees, landmarks and decorations on an island, recolours them, and changes season, weather and time of day. Bright toy-like low-poly look.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Қала салатын ойын: 377 нысан, бәрі ашық, ештеңе сатылмайды.">
+<meta name="theme-color" content="#0b93a5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Менің қалам"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" aria-label="Қала картасы"></canvas>
+<div id="load"><b>Менің қалам</b><span id="loadt">Қала салынып жатыр…</span></div>
+<header id="top"><input id="cname" maxlength="22" aria-label="Қала атауы" value="Менің қалам"><div id="stats"><span><b id="spop">0</b> тұрғын</span><span><b id="sobj">0</b> нысан</span></div></header>
+<nav id="tr"></nav><nav id="side"></nav>
+<div id="hint" role="status"></div>
+<div id="info" class="panel" hidden></div>
+<div id="bar" hidden></div>
+<div id="dock"></div>
+<section id="drawer" class="panel" hidden aria-label="Нысандар каталогы"><div class="dh"><div id="tabs" role="tablist"></div><button id="dx" class="x" aria-label="Жабу"></button></div><div class="sr"><input id="q" type="search" placeholder="Іздеу: мектеп, шырша, көпір…" aria-label="Іздеу"><span id="qn"></span></div><div id="cards"></div></section>
+<div id="sky" class="panel pop" hidden></div><div id="menu" class="panel pop" hidden></div>
+<div id="dlg" hidden><div class="panel"><p id="dt"></p><textarea id="dc" aria-label="Қала коды" hidden></textarea><div class="row"><button id="dn" class="b2">Болдырмау</button><button id="dy" class="b1">Иә</button></div></div></div>
+<button id="show" hidden>Мәзірді көрсету</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="geo.js"></script><script src="parts.js"></script><script src="cat1.js"></script><script src="cat2.js"></script><script src="cat3.js"></script><script src="cat4.js"></script><script src="cat5.js"></script><script src="ground.js"></script><script src="world.js"></script><script src="city.js"></script><script src="ui.js"></script>
+</body></html>
