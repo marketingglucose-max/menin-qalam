@@ -6,7 +6,7 @@ let AC=null;function snd(f,d=.09,f2){if(!env.sound)return;try{AC=AC||new(window.
 let hT;function hint(s,ms=3200){const h=$('hint');h.textContent=s;h.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>h.classList.remove('on'),ms)}
 // ---------- Сақтау ----------
 const LS={get(k){try{return localStorage.getItem('qala:'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('qala:'+k,v)}catch(e){}}};
-let slot=+(LS.get('cur')||1),sT;const saveNow=()=>{LS.set('slot'+slot,JSON.stringify(ser()));LS.set('cur',slot);LS.set('set',JSON.stringify({...env,season}))};
+let slot=+(LS.get('cur')||1),sT,booted=false;const saveNow=()=>{if(!booted)return;/* толық ашылмаған ойын сақталған қаланы өшірмесін */LS.set('slot'+slot,JSON.stringify(ser()));LS.set('cur',slot);LS.set('set',JSON.stringify({...env,season}))};
 function changed(){clearTimeout(sT);sT=setTimeout(saveNow,700);let p=0;for(const o of objs.values())p+=o.t.pop||0;$('spop').textContent=p.toLocaleString('ru');$('sobj').textContent=objs.size.toLocaleString('ru');$('ub').disabled=!UD.length;$('rb').disabled=!RDO.length}
 const UD=[],RDO=[];const snap=()=>JSON.stringify(ser());function push(){UD.push(snap());if(UD.length>50)UD.shift();RDO.length=0}
 function undo(a=UD,b=RDO){if(!a.length)return;closeSel();b.push(snap());const n=$('cname').value;load(JSON.parse(a.pop()));$('cname').value=n;changed();snd(300,.08,220)}
@@ -101,5 +101,5 @@ $('show').onclick=()=>{document.body.classList.remove('photo');$('show').hidden=
 // ---------- Бастау ----------
 function boot(h){try{const s=JSON.parse(LS.get('set')||'{}');for(const k in env)if(k in s)env[k]=s[k];if(!TIMES[env.time])env.time='kun';if(SEAS[s.season])setSeason(s.season);else setSeason('jaz')}catch(e){setSeason('jaz')}
   let d=h&&h.s;if(!d)try{d=JSON.parse(LS.get('slot'+slot))}catch(e){}if(d&&d.b)load(d);else genCity(77,true);
-  if(h&&h.v){Object.assign(goal,h.v)}else{goal.x=1;goal.z=-2;goal.dist=innerWidth<innerHeight?40:36}Object.assign(view,goal);setTool('sel');changed();requestAnimationFrame(frame);const open=()=>{if(dirtyC.size||dirtyK.size){setTimeout(open,120);return}$('load').classList.add('off');hint(MOB?'Бір саусақпен жылжытыңыз, екі саусақпен үлкейтіп, бұрыңыз':'Сүйреп жылжытыңыз, дөңгелекпен үлкейтіңіз, оң батырмамен бұрыңыз',5000)};setTimeout(open,500)}
+  if(h&&h.v){Object.assign(goal,h.v)}else{goal.x=1;goal.z=-2;goal.dist=innerWidth<innerHeight?40:36}Object.assign(view,goal);setTool('sel');booted=true;changed();requestAnimationFrame(frame);const open=()=>{if(dirtyC.size||dirtyK.size){setTimeout(open,120);return}$('load').classList.add('off');hint(MOB?'Бір саусақпен жылжытыңыз, екі саусақпен үлкейтіп, бұрыңыз':'Сүйреп жылжытыңыз, дөңгелекпен үлкейтіңіз, оң батырмамен бұрыңыз',5000)};setTimeout(open,500)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({s:ser(),v:{...goal}}));if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
