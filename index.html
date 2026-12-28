@@ -8,6 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
+<script>
+// файлдардың бірі түспей қалса, бетті 3 ретке дейін қайта жүктейді
+(()=>{let bad=0,n=0;try{n=+sessionStorage.getItem('qala:try')||0}catch(e){}
+addEventListener('error',e=>{const t=e.target;if(t&&(t.tagName=='SCRIPT'||t.tagName=='LINK'&&/style\.css/.test(t.href)))bad=1},true);
+addEventListener('load',()=>{try{sessionStorage.setItem('qala:try',bad?n+1:0)}catch(e){n=3}if(!bad)return;if(n<3)setTimeout(()=>location.reload(),1200*(n+1));else document.getElementById('loadt').textContent='Жүктелмей қалды. Интернетті тексеріп, бетті жаңартыңыз.'})})();
+</script>
 <canvas id="cv" aria-label="Қала картасы"></canvas>
 <div id="load"><b>Менің қалам</b><span id="loadt">Қала салынып жатыр…</span></div>
 <header id="top"><input id="cname" maxlength="22" aria-label="Қала атауы" value="Менің қалам"><div id="stats"><span><b id="spop">0</b> тұрғын</span><span><b id="sobj">0</b> нысан</span></div></header>
