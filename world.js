@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),MOB=matchMedia('(pointer:coarse)').matches
 const rd=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,powerPreference:'high-performance'});
 rd.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.75:2));rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;rd.shadowMap.autoUpdate=false;
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,1,1500);
-const view={x:0,y:0,z:0,yaw:.45,pitch:.21,dist:36},goal={...view};
+const view={x:0,y:0,z:0,yaw:.45,pitch:.29,dist:38},goal={...view};
 const UN={uNight:{value:0},uLeaf:{value:new THREE.Vector3(1,1,1)},uMix:{value:0},uSnow:{value:0},uAut:{value:0},uHor:{value:new THREE.Color(0xcfdfe8)},uZen:{value:new THREE.Color(0x5a8fc4)},uSun:{value:new THREE.Vector3(-.46,.8,.4).normalize()},uDay:{value:1}};
 const SOFT='#include <dithering_fragment>\n{vec3 g=gl_FragColor.rgb;g=mix(g,g*g*(3.-2.*g),.32);g=max(vec3(0.),mix(vec3(dot(g,vec3(.3,.59,.11))),g,.97));g=mix(g,vec3(1.)-.26*exp(-(g-.74)/.26),step(.74,g));gl_FragColor.rgb=g;}';
 // fx: 0 қарапайым, 1..1.4 шыны, 2 жапырақ, 3 шам, 4 жылтыр бояу, 5–6.4 жүріп келе жатқан аяқ-қол, 8 қабырға
@@ -66,20 +66,22 @@ const skyM=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthT
   fragmentShader:'varying vec3 d;uniform vec3 H,Z,S;uniform float N,D,T,C;'+FNOISE+'float fb(vec3 p){return ns(p)*.5+ns(p*2.1)*.27+ns(p*4.3)*.14+ns(p*8.7)*.07;}void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(H,Z,pow(clamp(y*1.5,0.,1.),.62));float s=max(dot(v,S),0.);c+=D*(pow(s,900.)*1.5+pow(s,9.)*.13)*vec3(1.,.9,.74);if(y>.01){vec2 q=v.xz/(y+.16);float f=fb(vec3(q*1.5+T*.006,T*.008)),k=smoothstep(.5-C*.22,.8-C*.18,f)*smoothstep(.01,.16,y);c=mix(c,mix(vec3(.12,.14,.2),mix(vec3(1.),vec3(.66,.7,.76),smoothstep(.55,.95,f)+C*.5),D)*mix(vec3(1.),H*1.1,.35),k*.88);float st=h3(floor(v*190.));c+=N*step(.9975,st)*(1.-k)*smoothstep(.05,.3,y)*.9;}gl_FragColor=vec4(c,1.);}'});
 const skyO=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),skyM);skyO.frustumCulled=false;skyO.renderOrder=-10;sc.add(skyO);
 // әр қаланың айналасы: mt — таудың биіктігі, dry — құрғақтық, sea — теңіз жағы
-let TERR={mt:1,dry:.35,sea:0},terM=null,forM=null;
+let TERR={mt:1,dry:.35,sea:0,sx:-84},terM=null,forM=null;
 const n2=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(hsh(i,j)*(1-u)+hsh(i+1,j)*u)*(1-v)+(hsh(i,j+1)*(1-u)+hsh(i+1,j+1)*u)*v},smt=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
-function terrH(x,z){const e=Math.max(Math.abs(x),Math.abs(z)),out=smt(84,104,e);let h=out*(n2(x*.03,z*.03)-.3)*2.2;if(TERR.sea&&x<-84)return-.7;
+function terrH(x,z){const e=Math.max(Math.abs(x),Math.abs(z)),out=smt(84,104,e);let h=out*(n2(x*.03,z*.03)-.3)*2.2;if(TERR.sea&&x<TERR.sx)return-.7;
   if(TERR.mt){const d=-z+Math.abs(x)*.06,k=smt(92,285,d),r=(a,b,c)=>1-Math.abs(n2(x*a+b,z*a+c)*2-1);if(k>0){const R=r(.0105,3,9)*.55+r(.024,7,1)*.27+r(.055,2,5)*.12+n2(x*.13,z*.13)*.06;h+=TERR.mt*(k*70*Math.pow(R,1.6)+smt(88,130,d)*7*n2(x*.045+4,z*.045))}}return h}
-function setTerrain(o){TERR={mt:0,dry:.4,sea:0,...o};if(terM){sc.remove(terM);terM.geometry.dispose()}if(forM){sc.remove(forM);forM.dispose();forM=null}
+// теңіз қаланың батыс жағалауына тұтас жалғасуы үшін жағалау сызығын картадан табады
+function seaFit(){beM.visible=!TERR.sea;if(!TERR.sea)return;let n=0,s=0;for(let z=0;z<N0;z++){let x=0;while(x<N0&&!inb(x,z))x++;if(x==N0)continue;let k=x;while(k<N0&&inb(k,z)&&G0[ix(k,z)]==1)k++;if(k>x){n++;s+=k}}const v=n>12?s/n-HF-.6:-84;if(Math.abs(v-TERR.sx)>.3)setTerrain({...TERR,sx:v})}
+function setTerrain(o){TERR={mt:0,dry:.4,sea:0,sx:-84,...o};if(terM){sc.remove(terM);terM.geometry.dispose()}if(forM){sc.remove(forM);forM.dispose();forM=null}
   const n=MOB?120:170,S=[];for(let i=0;i<=n;i++){const t=i/n*2-1;S.push(Math.sign(t)*(Math.abs(t)*250+Math.pow(Math.abs(t),3)*330))}const P=[],C=[],F=[],I=[],c=new THREE.Color(),q=new THREE.Color();
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=S[i],z=S[j],h=terrH(x,z),e=Math.max(Math.abs(x),Math.abs(z)),sl=Math.hypot(terrH(x+3,z)-h,terrH(x,z+3)-h)/3;P.push(x,h-.14-(e<86?.05:0),z);
-    c.set(0x86a052).lerp(q.set(0xb8a878),Math.min(1,TERR.dry*(.55+n2(x*.02,z*.02))*smt(80,170,e)));
+    c.set(0x86a052).lerp(q.set(0xbda97a),Math.min(1,Math.max((TERR.dry-.45)*1.45,TERR.dry*(.55+n2(x*.02,z*.02))*smt(80,170,e))));
     const fx=Math.floor((x+z*.12)/17),fz=Math.floor((z-x*.12)/11);if(e>98&&h<4&&hsh(fx,fz,4)>.45&&TERR.dry<.7)c.lerp(q.set([0xc2aa62,0x71904a,0x9aa256,0x8a7352][Math.floor(hsh(fx,fz)*4)]),.62);
     if(h>5&&TERR.mt){const s=n2(x*.07,z*.07)*9;c.lerp(q.set(0x66824a),smt(4,9,h));c.lerp(q.set(0x35503a),smt(7,12,h+s-4)*(1-smt(19,25,h+s-4))*.85);c.lerp(q.set(0x7f8a5c),smt(21,26,h+s-4));c.lerp(q.set(0x77736c),Math.max(smt(26,31,h+s-4),smt(.75,1.25,sl)*smt(13,20,h)));c.lerp(q.set(0xf3f6f9),smt(31,37,h+s*1.3-5)*(1-smt(1.5,2.3,sl)*.75))}
-    if(TERR.sea&&x<-84)c.set(0x3f7489).lerp(q.set(0x9cb8a8),smt(-100,-86,x)*.8);C.push(c.r,c.g,c.b);F.push(.3)}
+    if(TERR.sea&&x<TERR.sx)c.set(0x3f7489).lerp(q.set(0x9cb8a8),smt(TERR.sx-7,TERR.sx-1,x)*.6);else if(TERR.sea&&x<TERR.sx+5)c.set(0xd8c394);C.push(c.r,c.g,c.b);F.push(.3)}
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1;I.push(a,d,b,b,d,d+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('fx',new THREE.Float32BufferAttribute(F,1));g.setIndex(I);g.computeVertexNormals();terM=new THREE.Mesh(g,MAT);terM.receiveShadow=true;terM.frustumCulled=false;sc.add(terM);
   // тау беткейіндегі шырша орманы, жазықтағы ағаш шоқтары
-  const b=new Geo();b.cone(0,0,0,.42,1.05,0x2f4a35,6);b.cone(0,.55,0,.32,.95,0x3a5840,6);b.cone(0,1.1,0,.2,.8,0x456548,5);const T=[],N=MOB?900:2200;for(let i=0;i<N*5&&T.length<N;i++){const f=TERR.mt&&i%6,x=(hsh(i,21)-.5)*(f?460:360),z=f?-92-hsh(i,22)*170:(hsh(i,22)-.5)*360,e=Math.max(Math.abs(x),Math.abs(z));if(e<90||TERR.sea&&x<-80)continue;const h=terrH(x,z);if(f?(h<4||h>23||n2(x*.05,z*.05)<.42):(n2(x*.045,z*.045)<.68||h>3))continue;T.push([x,h-.2,z,f?1.3+hsh(i,23)*1.5:.9+hsh(i,23)])}
+  const b=new Geo();b.cone(0,0,0,.42,1.05,0x2f4a35,6);b.cone(0,.55,0,.32,.95,0x3a5840,6);b.cone(0,1.1,0,.2,.8,0x456548,5);const T=[],N=MOB?900:2200;for(let i=0;i<N*5&&T.length<N;i++){const f=TERR.mt&&i%6,x=(hsh(i,21)-.5)*(f?460:360),z=f?-92-hsh(i,22)*170:(hsh(i,22)-.5)*360,e=Math.max(Math.abs(x),Math.abs(z));if(e<90||TERR.sea&&x<TERR.sx+6||hsh(i,24)<(TERR.dry-.5)*1.9)continue;const h=terrH(x,z);if(f?(h<4||h>23||n2(x*.05,z*.05)<.42):(n2(x*.045,z*.045)<.68||h>3))continue;T.push([x,h-.2,z,f?1.3+hsh(i,23)*1.5:.9+hsh(i,23)])}
   if(T.length){forM=new THREE.InstancedMesh(b.build(),MAT,T.length);forM.frustumCulled=false;T.forEach((t,i)=>forM.setMatrixAt(i,new THREE.Matrix4().makeScale(t[3],t[3]*1.15,t[3]).setPosition(t[0],t[1],t[2])));sc.add(forM)}rd.shadowMap.needsUpdate=true}
 // ---------- Күй ----------
 const G0=new Uint8Array(N0*N0),O0=new Uint8Array(N0*N0),occ=new Int32Array(N0*N0),objs=new Map();let nid=1;
@@ -143,7 +145,7 @@ function load(d){const g=new Uint8Array(N0*N0),o=new Uint8Array(N0*N0),D=d.v==2?
   const L=[];if(!D&&typeof d.l=='string')for(let k=0;k<land.length;k++)if(d.l[k]=='1')L.push(k);const LL=L.length?L:LAND0;if(LL.length!=land.reduce((a,v)=>a+v,0)||LL.some(k=>!land[k])){const was=land.slice();setLand(LL);land.forEach((v,k)=>{if(v!=was[k])for(const n of[k,...ln(k)])if(land[n]){const X=(n%NC)*CH,Z=(n/NC|0)*CH;for(let z=Z;z<Z+CH;z++)for(let x=X;x<X+CH;x++)dirtyC.add(ix(x,z))}})}
   for(let i=0;i<g.length;i++){if(g[i]>=BASES.length)g[i]=0;if(o[i]>=OVERS.length)o[i]=0;if(g[i]!=G0[i]||o[i]!=O0[i]){G0[i]=g[i];O0[i]=o[i];mark(i%N0,i/N0|0)}}FX.splice(0).forEach(f=>sc.remove(f.g));
   for(const b of B.values()){b.set.clear();b.bs.clear()}Site.dirty=true;for(const k of B.keys())dirtyK.add(k);objs.clear();occ.fill(0);for(const q of d.b||[]){const t=BY[q[0]],x=(q[1]|0)+D,z=(q[2]|0)+D,r=q[3]&3;if(t&&cells(t,x,z,r,(X,Z)=>inb(X,Z)&&!occ[ix(X,Z)]))add(t,x,z,r,q[4]|0,(+q[5]||0)*1000,+q[6]||0)}
-  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Traf.restore(d.c||[]);Air.restore(d.a,d.v!=2||!d.a)}
+  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Traf.restore(d.c||[]);Air.restore(d.a,d.v!=2||!d.a);seaFit()}
 // көпір қоршауы
 const brG=(()=>{const b=new Geo();b.box(0,0,.47,1,.05,.06,0xe8e4da);b.box(0,.2,.47,1,.035,.05,0xffffff);for(let i=0;i<4;i++)b.box(-.375+i*.25,.03,.47,.035,.18,.035,0xffffff);return b.build()})();let brM=null;
 // шамдардың жерге түсетін жарығы

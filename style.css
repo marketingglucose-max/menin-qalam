@@ -65,3 +65,4 @@ body.fly #top,body.fly #day,body.fly #tr,body.fly #side,body.fly #dock,body.fly 
 @media(max-height:480px){#stick{width:116px;height:116px;bottom:16px}#thr{bottom:12px;gap:5px}#thr button{height:48px}#pb{height:34px}#mi{max-height:62vh}}
 @media(max-width:560px){#tr .ib{width:41px}#tr{gap:5px}#mi h2{font-size:21px}}
 @media(max-width:620px){#mi{max-height:35vh;bottom:10px;padding:11px 14px 14px}#mi h2{font-size:20px}#mi p{font-size:14px}.rl{gap:7px;margin-top:8px}.rl button{font-size:14px;min-height:42px;padding:6px 13px}}
+#pm{position:absolute;right:70px;top:12px;width:48px;height:48px;border-radius:15px;background:rgba(24,36,44,.78);color:#fff;display:grid;place-items:center;margin-top:env(safe-area-inset-top)}#pm[hidden]{display:none}#pn{max-width:calc(100vw - 150px)}body.mapon #pilot{display:none}

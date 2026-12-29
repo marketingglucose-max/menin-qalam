@@ -1,5 +1,5 @@
 // Желі бар кезде жаңасын алады, желі жоқта сақталған көшірмеден ашады
-const C='qala-5',CORE=['./','index.html','style.css','geo.js','parts.js','cat1.js','cat2.js','cat3.js','cat4.js','cat5.js','cat6.js','cat7.js','cat8.js','ground.js','world.js','traffic.js','air.js','site.js','city.js','kz.js','ui.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
+const C='qala-6',CORE=['./','index.html','style.css','geo.js','parts.js','cat1.js','cat2.js','cat3.js','cat4.js','cat5.js','cat6.js','cat7.js','cat8.js','cat9.js','towns.js','ground.js','world.js','traffic.js','air.js','site.js','city.js','kz.js','ui.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 const FONT='https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap';
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(CORE);
   // қаріп түспесе де ойын орнатыла береді

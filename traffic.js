@@ -12,7 +12,7 @@ const Traf=(()=>{
   const AK=[[RD,'sedan'],[0x3f8fd8,'sedan'],[GO,'taxi'],[W,'sedan'],[0x4fae5a,'van'],[0x3f8fd8,'bus'],[0xf0803a,'truck'],[0x243a63,'police'],[0xff9fb8,'van'],[0x8a5fd0,'sport'],[0xe0483e,'bus'],[0x2fa5a8,'sedan']],MD=new Map();
   function model(k){let m=MD.get(k);if(m)return m;let g,s;if(k[0]=='a'){const[c,n]=AK[+k.slice(1)];g=gOf(b=>car(b,c,n));s=SC}else{const[id,v]=k.slice(1).split('|');const t=BY[id];g=gOf(b=>t.drive(b,pal(t,+v)));s=SC}m={g,s,L:(g.boundingBox.max.z-g.boundingBox.min.z)*s,h:g.boundingBox.max.y*s,mesh:null,n:0,M:[]};MD.set(k,m);return m}
   const PT=[[0xe0483e,0x3a2a20],[0x3f8fd8,0x2a2018],[0xf5bd2e,0x8a5a30],[0x4fae5a,0x3a2a20],[0xff8fb5,0xd9a04a],[0xffffff,0x2a2018],[0x7a4fc0,0x6a3a20],[0x2fa5a8,0x3a2a20]].map(([c,h])=>inst(null,gOf(b=>person(b,c,h,[0x3a4a78,0x2c2e34,0x6a5a48,0x4a4e56][c%4],1)),40,MAT,false));
-  const LC=inst(null,gOf(b=>loco(b)),8,MAT,false),WG=[[0x3f8fd8,GO],[RD,0x6a5a4a],[0x2fa58f,0],[GO,0x8a5a35],[0x7a4fc0,0]].map(q=>inst(null,gOf(b=>wagon(b,...q)),12,MAT,false));
+  const LC=inst(null,gOf(b=>loco(b)),16,MAT,false),WG=[[0x3f8fd8,GO],[RD,0x6a5a4a],[0x2fa58f,0],[GO,0x8a5a35],[0x7a4fc0,0]].map(q=>inst(null,gOf(b=>wagon(b,...q)),24,MAT,false));
   let cars=[],walk=[],trains=[],pend=[],own=[],roadL=[],walkL=[],railL=[],railC=new Set(),now=0,calm=0,uid=1,hl=null;
   const LK=new Uint8Array(N0*N0),JN=new Uint8Array(N0*N0),XW=new Uint8Array(N0*N0);
   const jr=new Map(),jw=new Map(),xreq=new Map(),xcool=new Map(),xst=new Map();let cc=new Map(),claims=new Set(),xb=new Set(),xn=new Map();
@@ -24,12 +24,12 @@ const Traf=(()=>{
     jr.clear();jw.clear();xreq.clear();calm=now+2;
     const fix=c=>{const p=c.P[0];if(!isR(p.x,p.z))return false;const m=LK[ci(p)];c.R=[];c.cl=[];c.P=[p];if(p.dout<0||!(m>>p.dout&1)){const o=len(p);p.dout=pickDir(isR,p.x,p.z,p.din,.5);c.s=Math.min(c.s/o,.95)*len(p)}if(JN[ci(p)])hold(c,0,len(p)-c.s+c.L/2);return true};
     cars=cars.filter(fix);own=own.filter(o=>o.c?cars.includes(o.c):true);
-    const T=env.traffic,free=roadL.filter(i=>!JN[i]&&LK[i]).length,na=Math.min(MOB?55:100,Math.floor(free/8*T)),np=Math.min(MOB?90:180,Math.floor(walkL.length/5*T)),nt=T&&railL.length>9?Math.min(3,1+Math.floor(railL.length/130)):0;
+    const T=env.traffic,free=roadL.filter(i=>!JN[i]&&LK[i]).length,na=Math.min(MOB?55:100,Math.floor(free/8*T)),np=Math.min(MOB?90:180,Math.floor(walkL.length/5*T));
     let a=0;cars=cars.filter(c=>c.own||a++<na);
-    walk=walk.filter(p=>isP(p.x,p.z)&&isP(p.X,p.Z)&&(p.cr<0||XW[p.cr>>2]>>(p.cr&3)&1)).slice(0,np);trains=trains.filter(t=>t.s.every(q=>isT(q.x,q.z))).slice(0,nt);
+    walk=walk.filter(p=>isP(p.x,p.z)&&isP(p.X,p.Z)&&(p.cr<0||XW[p.cr>>2]>>(p.cr&3)&1)).slice(0,np);trains=trains.filter(t=>t.s.every(q=>isT(q.x,q.z)));
     for(let i=0;a<na&&i<500;i++){const k=roadL[Math.random()*roadL.length|0];if(JN[k])continue;if(spawnAt('a'+(Math.random()*AK.length|0),k%N0,k/N0|0,Math.random()*4|0))a++}
     for(let i=0;walk.length<np&&i<700;i++){const k=walkL[Math.random()*walkL.length|0],p={x:k%N0,z:k/N0|0,k:Math.random()*4|0,m:Math.random()*PT.length|0,sp:.26+Math.random()*.12,j:Math.random()*.08-.04,ph:Math.random()*9};p.X=p.x;p.Z=p.z;p.K=p.k;if(next(p,true)){p.u=p.go?Math.random():0;walk.push(p)}}
-    for(let i=0;trains.length<nt&&i<30;i++){const k=railL[Math.random()*railL.length|0],x=k%N0,z=k/N0|0,d=[0,1,2,3].filter(d=>isT(x+DX[d],z+DZ[d]));if(!d.length)continue;const dout=d[Math.random()*d.length|0],o=d.find(q=>q!=dout);trains.push({s:[{x,z,din:o===undefined?dout:(o+2)%4,dout}],u:0,n:4,c:trains.length})}
+    railScan(T);
   }
   // ---------- көлік қою ----------
   function put(c){cars.push(c);const i=ci(c.P[0]);cc.has(i)?cc.get(i).push(c):cc.set(i,[c]);c.i0=i;c.d0=c.P[0].din;c.s0=c.s}
@@ -87,12 +87,41 @@ const Traf=(()=>{
     if(!p.go){p.w+=dt;const id=p.cr,cool=(xcool.get(id)||0)>now,n=xn.get(id)||0;if(!cool)xreq.set(id,now);if(now>calm&&!cool&&!xb.has(id)&&!claims.has(id)&&(!n||now-(xst.get(id)||0)<1.2)){p.go=true;if(!n)xst.set(id,now);xn.set(id,n+1)}else if(p.w>16){p.no=id;p.X=p.x;p.Z=p.z;p.K=p.k;next(p)}return}
     p.u+=p.sp*(p.cr>=0?1.6:1)*dt/p.l;if(p.u>=1){if(p.cr>=0&&(xn.get(p.cr)||0)<=1)xcool.set(p.cr,now+3);if(!next(p))p.u=0}}
   // ---------- пойыз ----------
-  function rails(dt){railC.clear();let nl=0;const nw=WG.map(()=>0);for(const t of trains){t.u+=dt*1.5;const len=(t.n+1)*.94+.1;
-    while(t.u>=t.s.length){const h=t.s[t.s.length-1],X=h.x+DX[h.dout],Z=h.z+DZ[h.dout];let d=isT(X,Z)?pickDir(isT,X,Z,h.dout,1):-1;if(d>=0&&d==(h.dout+2)%4)d=-1;
-      if(d<0){t.s=t.s.reverse().map(q=>({x:q.x,z:q.z,din:(q.dout+2)%4,dout:(q.din+2)%4}));t.u=Math.min(t.s.length-.01,len);if(t.s.length<=len)t.u=Math.max(0,t.s.length-.02);break}t.s.push({x:X,z:Z,din:h.dout,dout:d})}
-    while(t.s.length>16&&t.u>len+3){t.s.shift();t.u--}
-    for(let u=Math.max(0,Math.floor(t.u-len-.5));u<t.s.length;u++)railC.add(ci(t.s[u]));{let q=t.s[t.s.length-1],x=q.x,z=q.z,d=q.dout;for(let i=0;i<5&&d>=0;i++){x+=DX[d];z+=DZ[d];if(!isT(x,z))break;railC.add(ix(x,z));if(!isT(x+DX[d],z+DZ[d]))d=[(d+1)%4,(d+3)%4].find(e=>isT(x+DX[e],z+DZ[e]))??-1}}
-    for(let i=0;i<=t.n+1;i++){const u=t.u-i*.94;if(u<0)continue;const q=t.s[Math.floor(u)],p=bez(q,q.din,q.dout,0,u%1),L=i==0||i==t.n+1;M4.makeRotationY(p[2]+(i==t.n+1?Math.PI:0)).setPosition(p[0],.03,p[1]);if(L){if(nl<LC.cap)LC.setMatrixAt(nl++,M4);if(!i&&Math.random()<dt*5)puff(p[0]+Math.sin(p[2])*.35,.55,p[1]+Math.cos(p[2])*.35,0,.5,0,1.4,.05,0xffffff,0,.06)}else{const k=(i+t.c*2)%WG.length;if(nw[k]<WG[k].cap)WG[k].setMatrixAt(nw[k]++,M4)}}}
+  // Қос жол: әр ұяшықта екі рельс жолы қатар жатыр, пойыз әрқашан өз бағытының оң жағымен жүреді.
+  const TR2=.235,TL=[0,1,2,3,4].reduce((a,i)=>a+.94,0)+.5,RLEN=new Map();
+  const tpos=(q,t)=>{const l=q.l0+(q.l1-q.l0)*t*t*(3-2*t),A=bez(q,q.din,q.dout,0,t),B=bez(q,q.din,q.dout,1,t);return[A[0]+(B[0]-A[0])*l,A[1]+(B[1]-A[1])*l]};
+  const tlen=q=>{const k=q.din*4+q.dout+'|'+q.l0.toFixed(2)+q.l1.toFixed(2);let L=RLEN.get(k);if(L===undefined){L=0;let p=tpos(q,0);for(let i=1;i<=16;i++){const r=tpos(q,i/16);L+=Math.hypot(r[0]-p[0],r[1]-p[1]);p=r}RLEN.set(k,L)}return L};
+  const rnb=i=>{const x=i%N0,z=i/N0|0;let n=0;for(let d=0;d<4;d++)if(isT(x+DX[d],z+DZ[d]))n++;return n};
+  let comps=[],jl=new Map(),lastT=[];
+  const tpush=t=>{const h=t.s[t.s.length-1],X=h.x+DX[h.dout],Z=h.z+DZ[h.dout];let d=isT(X,Z)?pickDir(isT,X,Z,h.dout,.7):-1;if(d>=0&&d==(h.dout+2)%4)d=isT(X,Z)?h.dout:-1;if(d<0){t.end=true;return false}
+    const q={x:X,z:Z,din:h.dout,dout:d,l0:h.l1,l1:h.l1};if(d==h.dout&&q.l0<TR2)q.l1=Math.min(TR2,q.l0+.24);q.L=tlen(q);t.s.push(q);t.D+=q.L;t.end=!isT(X+DX[d],Z+DZ[d]);return true};
+  const tahead=t=>{while(t.D<t.d+9&&!t.end&&tpush(t));};
+  // бастан e қашықтықтағы нүкте (e<0 — артындағы вагондар)
+  function tat(t,e){let d=t.d+e;if(d<0||d>t.D)return null;for(const q of t.s){if(d<=q.L)return tpos(q,q.L?d/q.L:0);d-=q.L}return null}
+  const body=t=>{const o=[];for(let e=.2;e>-TL;e-=.3){const p=tat(t,Math.min(e,t.D-t.d));if(p)o.push(p)}return o};
+  const flip=q=>({x:q.x,z:q.z,din:(q.dout+2)%4,dout:(q.din+2)%4,l0:-q.l1,l1:-q.l0,L:q.L});
+  function spawnT(c,st){for(let k=0;k<14;k++){let q;if(st){q={...st}}else{const i=c.cells[Math.random()*c.cells.length|0],x=i%N0,z=i/N0|0,ds=[0,1,2,3].filter(d=>isT(x+DX[d],z+DZ[d]));if(!ds.length)continue;const dout=ds[Math.random()*ds.length|0],o=ds.find(e=>e!=dout);q={x,z,din:o===undefined?dout:(o+2)%4,dout}}
+      q.l0=q.l1=TR2;q.L=tlen(q);const t={s:[q],D:q.L,d:0,v:1,n:4,c:uid++,w:0,c0:c,end:!isT(q.x+DX[q.dout],q.z+DZ[q.dout])};while(t.D<TL+1.5&&!t.end&&tpush(t));st=null;if(t.D<Math.min(TL+.6,c.cells.length*.7))continue;t.d=Math.min(TL+.4,t.D-.05);t.B=body(t);if(trains.some(u=>(u.B||[]).some(a=>t.B.some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<.42))))continue;trains.push(t);return t}return null}
+  // қарсы бағыттағы пойыз: біріншісінің алдындағы жолдан басталып, кері қарай жүреді
+  function spawnOp(c,a){const h=[];const t={s:[{...a.s[a.s.length-1]}],D:a.D,d:a.D,end:a.end};for(let i=0;i<c.cells.length/2&&!t.end;i++){t.d=0;t.D=0;if(!tpush(t))break;h.push(t.s[t.s.length-1])}for(let k=h.length-1;k>=2;k-=3)if(spawnT(c,flip(h[k])))return true;return !!spawnT(c)}
+  function railScan(T){jl.clear();const seen=new Set();comps=[];for(const i of railL){if(seen.has(i))continue;const c=[],Q=[i];seen.add(i);while(Q.length){const k=Q.pop();c.push(k);const x=k%N0,z=k/N0|0;for(let d=0;d<4;d++)if(isT(x+DX[d],z+DZ[d])){const j=k+DX[d]+DZ[d]*N0;if(!seen.has(j)){seen.add(j);Q.push(j)}}}comps.push({cells:c,set:new Set(c),n:!T||c.length<9?0:c.length<26?1:c.length<150?2:4})}
+    comps.sort((a,b)=>b.cells.length-a.cells.length);let tot=0;for(const c of comps){c.n=Math.min(c.n,Math.max(0,6-tot));tot+=c.n;let k=0;trains=trains.filter(t=>{if(!c.set.has(ci(t.s[0])))return true;t.c0=c;t.zone=null;const h=t.s[t.s.length-1];t.end=!isT(h.x+DX[h.dout],h.z+DZ[h.dout]);return k++<c.n});fill(c)}}
+  function fill(c){const m=trains.filter(t=>t.c0==c);while(m.length<c.n){const a=m[m.length-1];if(a&&m.length%2){if(!spawnOp(c,a))break}else if(!spawnT(c))break;const t=trains[trains.length-1];if(m.includes(t))break;m.push(t)}}
+  const free2=(t,o)=>{for(const[k,u]of jl)if(u==t&&!(o&&o.has(k)))jl.delete(k)};
+  function blocked(t){const A=[];for(let e=.55;e<=2.35;e+=.3){const p=tat(t,e);if(!p)break;A.push(p)}
+    for(const u of trains)if(u!=t&&u.B)for(const b of u.B)for(const a of A)if(Math.abs(a[0]-b[0])<.36&&Math.abs(a[1]-b[1])<.36&&Math.hypot(a[0]-b[0],a[1]-b[1])<.36)return true;
+    // тұйық: шығып үлгермеген пойызды күтеді
+    if(t.end&&!t.zone){const h=t.s[t.s.length-1],k=ci(h);if(trains.some(u=>u!=t&&u.zone==k))return true;if(t.D-t.d<9.2)t.zone=k}
+    // тармақ: бір мезетте бір пойыз
+    let d=-t.d;const own=new Set();let bad=false;for(const q of t.s){const a=d,b=d+q.L;d=b;if(b<-TL-.2)continue;if(a>2.2)break;const k=ci(q);if(rnb(k)>2){const u=jl.get(k);if(u&&u!=t&&trains.includes(u)){if(a>.3)bad=true}else{jl.set(k,t);own.add(k)}}}free2(t,own);return bad}
+  function rails(dt){railC.clear();let nl=0;const nw=WG.map(()=>0);
+    for(const t of[...trains]){tahead(t);const stop=blocked(t);t.v=stop?Math.max(0,t.v-dt*2.4):Math.min(1.5,t.v+dt*.7);t.w=t.v<.05?t.w+dt:0;if(t.w>28){free2(t);trains.splice(trains.indexOf(t),1);const c=t.c0;if(c)fill(c);continue}
+      t.d+=t.v*dt;if(t.d>=t.D-.12&&t.end){// тұйықта кері бұрылады, шыға бере өз жағына ауысады
+        let k=Math.min(TL,t.D-.05);t.s=t.s.reverse().map(flip);t.D=t.s.reduce((a,q)=>a+q.L,0);let e=0,i=0;while(i<t.s.length&&e<k)e+=t.s[i++].L;t.s.length=Math.max(1,i);t.D=e;t.d=Math.min(k,e-.01);t.v=0;t.end=false;t.zr=TL+4;const h=t.s[t.s.length-1];t.end=!isT(h.x+DX[h.dout],h.z+DZ[h.dout])}
+      if(t.zr&&(t.zr-=t.v*dt)<=0){t.zr=0;t.zone=null}
+      while(t.s.length>2&&t.d-t.s[0].L>TL+1){const q=t.s.shift();t.d-=q.L;t.D-=q.L}t.B=body(t);
+      let d=-t.d;for(const q of t.s){const a=d;d+=q.L;if(d>-TL-.4&&a<4.6)railC.add(ci(q))}
+      for(let i=0;i<=t.n+1;i++){const e=-i*.94,p=tat(t,Math.min(e+.3,t.D-t.d)),q=tat(t,e-.3);if(!p||!q)continue;const L=i==0||i==t.n+1,x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,a=Math.atan2(p[0]-q[0],p[1]-q[1]);M4.makeRotationY(a+(i==t.n+1?Math.PI:0)).setPosition(x,.03,z);if(L){if(nl<LC.cap)LC.setMatrixAt(nl++,M4);if(!i&&t.v>.2&&Math.random()<dt*5)puff(x+Math.sin(a)*.35,.55,z+Math.cos(a)*.35,0,.5,0,1.4,.05,0xffffff,0,.06)}else{const k=(i+t.c*2)%WG.length;if(nw[k]<WG[k].cap)WG[k].setMatrixAt(nw[k]++,M4)}}}
     LC.count=nl;LC.instanceMatrix.needsUpdate=true;WG.forEach((m,i)=>{m.count=nw[i];m.instanceMatrix.needsUpdate=true})}
   // ---------- бір қадам ----------
   function sim(dt){now+=dt;
@@ -114,5 +143,5 @@ const Traf=(()=>{
     save:()=>own.map(o=>{const p=o.c?o.c.P[0]:o;return[o.t.id,o.v,p.x,p.z,o.c?Math.max(0,p.dout):o.r]}),
     // артқа қайтарғанда бұрыннан жүрген көліктер орнында қалады
     restore(L){const old=own;own=[];pend=[];for(const q of L){const t=BY[q[0]];if(t&&t.drive){const i=old.findIndex(o=>o.t==t&&o.v==(q[1]|0)&&o.c);if(i>=0){own.push(old.splice(i,1)[0]);continue}const o={t,v:q[1]|0,x:q[2]|0,z:q[3]|0,r:q[4]&3,c:null};own.push(o);pend.push(o)}}for(const o of old)if(o.c)drop(o.c)},
-    get cars(){return cars},get walk(){return walk},get own(){return own},get dbg(){return{JN,XW,LK,jr,xreq,railC,now}},model}
+    get cars(){return cars},get trains(){return trains},rails,get walk(){return walk},get own(){return own},get dbg(){return{JN,XW,LK,jr,xreq,railC,now}},model}
 })();
