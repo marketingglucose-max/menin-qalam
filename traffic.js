@@ -24,7 +24,7 @@ const Traf=(()=>{
     jr.clear();jw.clear();xreq.clear();calm=now+2;
     const fix=c=>{const p=c.P[0];if(!isR(p.x,p.z))return false;const m=LK[ci(p)];c.R=[];c.cl=[];c.P=[p];if(p.dout<0||!(m>>p.dout&1)){const o=len(p);p.dout=pickDir(isR,p.x,p.z,p.din,.5);c.s=Math.min(c.s/o,.95)*len(p)}if(JN[ci(p)])hold(c,0,len(p)-c.s+c.L/2);return true};
     cars=cars.filter(fix);own=own.filter(o=>o.c?cars.includes(o.c):true);
-    const T=env.traffic,free=roadL.filter(i=>!JN[i]&&LK[i]).length,na=Math.min(MOB?55:100,Math.floor(free/8*T)),np=Math.min(MOB?90:180,Math.floor(walkL.length/5*T));
+    const T=env.traffic,free=roadL.filter(i=>!JN[i]&&LK[i]).length,big=Kz.at=='almaty',na=Math.min(big?MOB?85:170:MOB?55:100,Math.floor(free/(big?3.4:8)*T)),np=Math.min(MOB?90:180,Math.floor(walkL.length/5*T));
     let a=0;cars=cars.filter(c=>c.own||a++<na);
     walk=walk.filter(p=>isP(p.x,p.z)&&isP(p.X,p.Z)&&(p.cr<0||XW[p.cr>>2]>>(p.cr&3)&1)).slice(0,np);trains=trains.filter(t=>t.s.every(q=>isT(q.x,q.z)));
     for(let i=0;a<na&&i<500;i++){const k=roadL[Math.random()*roadL.length|0];if(JN[k])continue;if(spawnAt('a'+(Math.random()*AK.length|0),k%N0,k/N0|0,Math.random()*4|0))a++}
@@ -143,5 +143,7 @@ const Traf=(()=>{
     save:()=>own.map(o=>{const p=o.c?o.c.P[0]:o;return[o.t.id,o.v,p.x,p.z,o.c?Math.max(0,p.dout):o.r]}),
     // артқа қайтарғанда бұрыннан жүрген көліктер орнында қалады
     restore(L){const old=own;own=[];pend=[];for(const q of L){const t=BY[q[0]];if(t&&t.drive){const i=old.findIndex(o=>o.t==t&&o.v==(q[1]|0)&&o.c);if(i>=0){own.push(old.splice(i,1)[0]);continue}const o={t,v:q[1]|0,x:q[2]|0,z:q[3]|0,r:q[4]&3,c:null};own.push(o);pend.push(o)}}for(const o of old)if(o.c)drop(o.c)},
+    // қала ауысқанда бұрынғы қаланың көлігі мен адамдары ілесіп қалмайды
+    clear(){for(const c of cars.filter(c=>!c.own))drop(c);walk=[];trains=[];roadsD=true},
     get cars(){return cars},get trains(){return trains},rails,get walk(){return walk},get own(){return own},get dbg(){return{JN,XW,LK,jr,xreq,railC,now}},model}
 })();
