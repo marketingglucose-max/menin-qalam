@@ -25,13 +25,13 @@ class Geo{
     t.scale(new THREE.Vector3(s,s,s));t.setPosition(x,y,z);this.m.multiply(t);fn(this);this.m=o;return this
   }
   frus(x,y,z,w,d,w2,d2,h,col,fx=0,lo=.86){
-    const a=w/2,b=d/2,c=w2/2,e=d2/2,t=y+h;
+    const a=w/2,b=d/2,c=w2/2,e=d2/2,t=y+h;if(!fx&&h>=.3&&Math.max(w,d)>=.5)fx=8;if(fx>=1&&fx<1.22&&h>=.45&&Math.max(w,d)>=.6)fx=1.25; // 1.25 — шыны қабырға, 8 — қабырға (сылақ/кірпіш өрнегі)
     const A=[x-a,y,z+b],B=[x+a,y,z+b],C=[x+a,y,z-b],D=[x-a,y,z-b],E=[x-c,t,z+e],F=[x+c,t,z+e],G=[x+c,t,z-e],H=[x-c,t,z-e];
     this.quad(A,B,F,E,col,fx,lo);this.quad(B,C,G,F,col,fx,lo);this.quad(C,D,H,G,col,fx,lo);this.quad(D,A,E,H,col,fx,lo);
     if(w2&&d2)this.quad(E,F,G,H,col,fx);return this
   }
   box(x,y,z,w,h,d,col,fx=0){return this.frus(x,y,z,w,d,w,d,h,col,fx,h>.15?.84:1)}
-  cyl(x,y,z,r0,r1,h,col,seg=12,fx=0,cap=true){
+  cyl(x,y,z,r0,r1,h,col,seg=12,fx=0,cap=true){if(fx>=1&&fx<1.22&&h>=.45&&r0>=.3)fx=1.25;
     const sl=(r0-r1)/(h||1),sm=seg>8;
     for(let i=0;i<seg;i++){
       const a=i/seg*TAU,b=(i+1)/seg*TAU,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -54,10 +54,11 @@ class Geo{
   }
   dome(x,y,z,r,col,sy=1,o={}){return this.sph(x,y,z,r,col,{half:1,sy,...o},o.fx||0)}
   onion(x,y,z,r,col,alt){return this.lathe(x,y,z,[[r*.7,0],[r,r*.45],[r*.95,r*.9],[r*.55,r*1.4],[r*.15,r*1.8],[0,r*2.3]],alt?[col,alt]:col,12)}
-  leaf(x,y,z,r,col,sy=1,fx=2){
+  leaf(x,y,z,r,col,sy=1,fx=2,bare){
+    const gn=col>>8&255,lf=fx==2||!fx&&gn>(col>>16)*1.12&&gn>(col&255)*1.05||!fx&&Math.max(col>>16,gn,col&255)-Math.min(col>>16,gn,col&255)>118;if(lf&&!bare&&!this.lite&&r>.045)tufts(this,[[x,y,z,r*1.03,sy]],r,col,fx,Math.round((30+Math.min(190,r*r*1900))*(Geo.q||1)),Math.min(.05,r*.14+.006));
     if(this.lite)return this.sph(x,y,z,r,col,{sy},fx);
     const J=(a)=>{const h=Math.sin(a[0]*12.9+a[1]*78.2+a[2]*37.7+x*9+z*5)*43758.5;return .9+.2*(h-Math.floor(h))};
-    for(const t of ICO){const q=t.map(a=>{const k=r*J(a);return[x+a[0]*k,y+a[1]*k*sy,z+a[2]*k]});const s=.86+.14*(t[0][1]+1)/2;this.tri(q[0],q[1],q[2],col,fx,s,s,s)}
+    for(const t of ICO){const q=t.map(a=>{const k=r*J(a);return[x+a[0]*k,y+a[1]*k*sy,z+a[2]*k]});const s=.86+.14*(t[0][1]+1)/2;this.tri(q[0],q[1],q[2],col,fx,s,s,s,fx==2?t.map(a=>[a[0],a[1]+.15,a[2]]):undefined)}
     return this
   }
   gable(x,y,z,w,h,d,col,wall=0xffffff,o=.07){
@@ -124,6 +125,11 @@ class Geo{
     const N=i=>{const g=i/seg*TAU,c=Math.cos(g),n=Math.sin(g);return[0,1,2].map(k=>s[k]*c+t[k]*n)},A=(p,n,r)=>p.map((k,i)=>k+n[i]*r);for(let i=0;i<seg;i++){const n=N(i),m=N(i+1);this.quad(A(a,n,r0),A(a,m,r0),A(b,m,r1),A(b,n,r1),col,fx,.92,1,[n,m,m,n]);if(r1>.004)this.tri(A(b,n,r1),A(b,m,r1),b,col,fx)}return this}
   // биіктік торы: H(x,z) биіктік, C(y,тіктік,x,z) түс
   hill(w,d,n,H,C,fx=0){const X=i=>(i/n-.5)*w,Z=j=>(j/n-.5)*d,p=(i,j)=>[X(i),H(X(i),Z(j)),Z(j)];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),e=p(i,j+1);for(const t of(i+j)%2?[[a,e,c],[a,c,b]]:[[a,e,b],[e,c,b]]){const y=Math.max(t[0][1],t[1][1],t[2][1]),m=Math.min(t[0][1],t[1][1],t[2][1]);if(y<.012)continue;const k=C((y+m)/2,(y-m)/(w/n),t[0][0],t[0][2]);this.tri(t[0],t[1],t[2],k[0]===undefined?k:k[0],k[1]||fx)}}return this}
+  // қималар бойынша тегіс корпус: S=[{z,y,rx,ry,p}], C(i,sin,cos) -> түс не [түс,fx]
+  loft(S,C,seg=16){const f=typeof C=='function'?C:()=>[C,4],sg=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),2/p),P=(s,j)=>{const a=(j+.5)/seg*TAU,c=Math.cos(a),n=Math.sin(a),p=s.p||2;return[(s.x||0)+s.rx*sg(c,p),s.y+s.ry*sg(n,p),s.z]},
+    N=(i,j)=>{const s=S[i],a=(j+.5)/seg*TAU,q=S[Math.min(S.length-1,i+1)],o=S[Math.max(0,i-1)],dz=q.z-o.z||1e-3,c=Math.cos(a),n=Math.sin(a),k=(s.p||2)>3?3:1,nx=sg(c,2/k),ny=sg(n,2/k),l=Math.hypot(nx,ny)||1,sl=-((q.rx-o.rx)*Math.abs(nx/l)+(q.y+q.ry*Math.sign(n)-o.y-o.ry*Math.sign(n))*ny/l)/dz;return[nx/l,ny/l,Math.max(-4,Math.min(4,sl))]};
+    for(let i=0;i<S.length-1;i++)for(let j=0;j<seg;j++){const a=(j+1)/seg*TAU,c=f(i,Math.sin(a),Math.cos(a)),q=Array.isArray(c)?c:[c,4];this.quad(P(S[i],j),P(S[i],j+1),P(S[i+1],j+1),P(S[i+1],j),q[0],q[1],1,1,[N(i,j),N(i,j+1),N(i+1,j+1),N(i+1,j)])}
+    for(const[i,z]of[[0,-1],[S.length-1,1]]){const s=S[i];if(s.rx<.004)continue;const c=f(Math.min(i,S.length-2),0,0),q=Array.isArray(c)?c:[c,4];for(let j=0;j<seg;j++)this.tri([s.x||0,s.y,s.z],P(s,j),P(s,j+1),q[0],q[1],1,1,1,[[0,0,z],[0,0,z],[0,0,z]])}return this}
   build(){const g=new THREE.BufferGeometry(),A=(n,a,k)=>g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(a),k));
     A('position',this.p,3);A('normal',this.n,3);A('color',this.c,3);A('fx',this.f,1);g.computeBoundingBox();g.computeBoundingSphere();return g}
 }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="kk"><head><meta charset="utf-8">
-<title>Менің қалам</title>
-<meta name="claude:search" content="A free sandbox city-building game in Kazakh, in the style of Township but with no money, levels or timers. The player places about 400 isometric 3D buildings, roads, trees, landmarks and decorations on an island, recolours them, and changes season, weather and time of day. Bright toy-like low-poly look.">
+<title>Алматы: менің қалам</title>
+<meta name="claude:search" content="A free sandbox city-building game in Kazakh with no money or purchases. The player builds Almaty below the mountains from about 600 3D objects, each with a real construction time of 15 seconds to 17 minutes, flies planes and helicopters from an airport, and builds roads on a map of Kazakhstan to reach other cities.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Қала салатын ойын: 593 нысан, бәрі ашық, ештеңе сатылмайды.">
+<meta name="description" content="Қала салатын ойын: 610 нысан, бәрі ашық, ештеңе сатылмайды.">
 <meta name="theme-color" content="#0b93a5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Менің қалам"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
@@ -15,8 +15,8 @@ addEventListener('error',e=>{const t=e.target;if(t&&(t.tagName=='SCRIPT'||t.tagN
 addEventListener('load',()=>{try{sessionStorage.setItem('qala:try',bad?n+1:0)}catch(e){n=3}if(!bad)return;if(n<3)setTimeout(()=>location.reload(),1200*(n+1));else document.getElementById('loadt').textContent='Жүктелмей қалды. Интернетті тексеріп, бетті жаңартыңыз.'})})();
 </script>
 <canvas id="cv" aria-label="Қала картасы"></canvas><button id="day" role="switch" aria-checked="false"><svg class="su" viewBox="0 0 24 24"><g><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1"/></g><circle cx="12" cy="12" r="5"/></svg><svg class="mo" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><i></i></button>
-<div id="load"><b>Менің қалам</b><span id="loadt">Қала салынып жатыр…</span></div>
-<header id="top"><input id="cname" maxlength="22" aria-label="Қала атауы" value="Менің қалам"><div id="stats"><span><b id="spop">0</b> тұрғын</span><span><b id="sobj">0</b> нысан</span></div></header>
+<div id="load"><b>Алматы</b><span id="loadt">Қала салынып жатыр…</span></div>
+<header id="top"><input id="cname" maxlength="22" aria-label="Қала атауы" value="Алматы"><div id="stats"><span><b id="spop">0</b> тұрғын</span><span><b id="sobj">0</b> нысан</span></div></header>
 <nav id="tr"></nav><nav id="side"></nav>
 <div id="hint" role="status"></div>
 <div id="info" class="panel" hidden></div>
@@ -24,8 +24,10 @@ addEventListener('load',()=>{try{sessionStorage.setItem('qala:try',bad?n+1:0)}ca
 <div id="dock"></div>
 <section id="drawer" class="panel" hidden aria-label="Нысандар каталогы"><div class="dh"><div id="tabs" role="tablist"></div><button id="dx" class="x" aria-label="Жабу"></button></div><div class="sr"><input id="q" type="search" placeholder="Іздеу: мектеп, шырша, көпір…" aria-label="Іздеу"><span id="qn"></span></div><div id="cards"></div></section>
 <div id="sky" class="panel pop" hidden></div><div id="menu" class="panel pop" hidden></div>
+<section id="map" hidden aria-label="Қазақстан картасы"><canvas id="mapc"></canvas><button id="mx" class="ib" aria-label="Картаны жабу"></button><div id="mi" class="panel"></div></section>
+<div id="pilot" hidden><div id="pn"><b id="pt"></b><span id="pa"></span><span id="ps"></span></div><button id="px" aria-label="Басқарудан шығу"></button><div id="stick"><i></i></div><div id="thr"><button id="gu" aria-label="Жоғары"></button><div id="pb"><i id="pg"></i></div><button id="gd" aria-label="Төмен"></button></div><button id="pl">Қону</button></div>
 <div id="dlg" hidden><div class="panel"><p id="dt"></p><textarea id="dc" aria-label="Қала коды" hidden></textarea><div class="row"><button id="dn" class="b2">Болдырмау</button><button id="dy" class="b1">Иә</button></div></div></div>
 <button id="show" hidden>Мәзірді көрсету</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
-<script src="geo.js"></script><script src="parts.js"></script><script src="cat1.js"></script><script src="cat2.js"></script><script src="cat3.js"></script><script src="cat4.js"></script><script src="cat5.js"></script><script src="cat6.js"></script><script src="cat7.js"></script><script src="ground.js"></script><script src="world.js"></script><script src="traffic.js"></script><script src="city.js"></script><script src="ui.js"></script>
+<script src="geo.js"></script><script src="parts.js"></script><script src="cat1.js"></script><script src="cat2.js"></script><script src="cat3.js"></script><script src="cat4.js"></script><script src="cat5.js"></script><script src="cat6.js"></script><script src="cat7.js"></script><script src="cat8.js"></script><script src="ground.js"></script><script src="world.js"></script><script src="traffic.js"></script><script src="air.js"></script><script src="site.js"></script><script src="city.js"></script><script src="kz.js"></script><script src="ui.js"></script>
 </body></html>

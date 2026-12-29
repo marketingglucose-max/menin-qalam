@@ -1,10 +1,10 @@
 'use strict';
 // Дайын қала құрастырғыш (бастапқы қала және «кездейсоқ қала»)
-function genCity(seed,demo){
+function genCity(seed,demo,opt={}){
   // үлгі қала 64×64, ол картаның ортасындағы 4×4 бөлікке түседі
   const N0=64,M=48,ix=(x,z)=>gIx(x+M,z+M),can=(t,x,z,r)=>gCan(t,x+M,z+M,r),add=(t,x,z,r,v)=>gAdd(t,x+M,z+M,r,v);
   let s=seed||1;const R=()=>{s=(s*16807)%2147483647;return s/2147483647},pk=a=>a[Math.floor(R()*a.length)],sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  load({v:2,g:'',o:'',b:[]});const put=(id,x,z,r=0,v=0)=>BY[id]&&can(BY[id],x,z,r)?add(BY[id],x,z,r,v):null;
+  {const l=new Uint8Array(NC*NC);for(const k of LAND0)l[k]=1;if(demo)l[2*NC+3]=l[2*NC+4]=1;load({v:2,l:[...l].join(''),g:'',o:'',b:[],a:[]})}const put=(id,x,z,r=0,v=0)=>BY[id]&&can(BY[id],x,z,r)?add(BY[id],x,z,r,v):null;
   // өзен
   const river=demo||R()>.35,rc=demo?3:1+Math.floor(R()*5);if(river)for(let z=0;z<54;z++){const c=rc*9+4.5+Math.sin(z*.23)*1.3;for(let x=0;x<N0;x++)if(Math.abs(x+.5-c)<2.1)G0[ix(x,z)]=1}
   // жолдар
@@ -27,12 +27,15 @@ function genCity(seed,demo){
     lake(X,Z){for(let x=0;x<8;x++)for(let z=0;z<8;z++)if((x-3.5)**2+(z-3.5)**2<8.5)G0[ix(X+x,Z+z)]=1;for(const q of['aqqu','uirek','togan','jelken','qayiq','togan'])for(let i=0;i<9;i++)if(put(q,X+2+Math.floor(R()*4),Z+2+Math.floor(R()*4),Math.floor(R()*4)))break;block(X,Z,8,8,[],['oryndyq','piknik','ustel','sham'],7,.6)},
     river(X,Z){for(let i=0;i<16;i++)put(pk(['togan','qamys','qayiq','aqqu','jelken','uirek','yahta']),X+Math.floor(R()*8),Z+Math.floor(R()*8),pk([0,2]));block(X,Z,8,8,[],['besedka','oryndyq','sham','kottej'],6,.55)},
     one:id=>(X,Z)=>{plaza(X,Z,8,8,pk([5,12,15,3]));const t=BY[id];put(id,X+Math.floor((8-t.w)/2),Z+Math.floor((8-t.d)/2));for(const[a,b]of[[0,0],[7,0],[0,7],[7,7]])put('sham2',X+a,Z+b);for(let i=1;i<7;i++){put(i%2?'raushan':'koktem',X+i,Z);put(i%2?'raushan':'koktem',X+i,Z+7);put('qbuta',X,Z+i);put('qbuta',X+7,Z+i)}},
-    air(X,Z){put('terminal',X,Z,0);put('dispetcher',X+6,Z+1);put('ushaqjol',X,Z+4,0);put('ushaqjol',X+2,Z+4,0);put('ushaq',X+5,Z+4,0);put('heliped',X+5,Z+6,0);put('ushaq',X+6,Z+2,1)}
+    air(X,Z){block(X,Z,8,8,['kopparking','zapravka'],SHOP.concat(QG),9,.25)}
   };
-  const lm=['baiterek','hanshatyr','aqordap','iassaui','nuralem','opera','eiffel','tajmahal','meshit','burj','kolizei','sidney'];
-  const D=[['air','farm','farm','river','fun','fun','farm'],['res','lake','one:iassaui','river','one:hanshatyr','civ','res'],['res','shop','one:baiterek','river','sky','sky','res2'],['res2','civ','one:aqordap','river','sky','one:eiffel','shop'],['park','res','shop','river','civ','res2','park'],['res','res2','res','river','shop','res','one:tajmahal']];
-  const pool=['res','res','res2','sky','shop','shop','civ','farm','fun','park','lake','one','one'];
-  for(let j=0;j<6;j++)for(let i=0;i<7;i++){let k=demo?D[j][i]:river&&i==rc?'river':pk(pool);const X=i*9+1,Z=j*9+1;if(k=='one')k='one:'+(lm.splice(Math.floor(R()*lm.length),1)[0]||'eiffel');k.startsWith('one:')?kinds.one(k.slice(4))(X,Z):kinds[k](X,Z)}
+  const lm=opt.lm?opt.lm.filter(i=>BY[i]):['zenkov','qazotel','koktobe','opera','esentai','taueldik','medeu','meshit'],nl=opt.lm?lm.length:9;
+  const D=[['air','farm','farm','river','fun','fun','farm'],['res','lake','one:koktobe','river','one:medeu','civ','res'],['res','shop','one:zenkov','river','sky','sky','res2'],['res2','civ','one:opera','river','sky','one:qazotel','shop'],['park','res','shop','river','civ','res2','park'],['res','res2','res','river','shop','res','one:taueldik']];
+  const pool=opt.lm?(opt.small?['res','res','res','res2','park','shop','civ','farm','one','one']:['res','res2','res','sky','shop','civ','farm','park','fun','one','one']):['res','res','res2','sky','shop','shop','civ','farm','fun','park','lake','one','one'];
+  for(let j=0;j<6;j++)for(let i=0;i<7;i++){let k=demo?D[j][i]:river&&i==rc?'river':pk(pool);const X=i*9+1,Z=j*9+1;if(k=='one'){const m=lm.splice(Math.floor(R()*lm.length),1)[0];k=m?'one:'+m:'park'};k.startsWith('one:')?kinds.one(k.slice(4))(X,Z):kinds[k](X,Z)}
+  for(const m of lm.splice(0,opt.lm?9:0))for(let i=0;i<60;i++){const X=1+9*(R()*7|0),Z=1+9*(R()*6|0);if(put(m,X+(R()*4|0),Z+(R()*4|0)))break}
   put('vokzal',29,57,0);const Fz=sh(by('zav',4));let x=3;for(const f of Fz){const t=BY[f];if(x+t.w>28&&x<36)x=36;if(x+t.w>61)break;if(put(f,x,57,0))x+=t.w+1}for(let a=2;a<62;a++)for(let z=57;z<62;z++)if(R()<.2)put(pk(['shyrsha','qaragai','buta']),a,z);
+  // Алматы үлгісінде қаланың тау жағында әуежай тұрады
+  if(demo){for(let z=-3;z<0;z++)O0[ix(9,z)]=1;const h=put('auejai',5,-15,0);if(h){[['a320',0],['b787',0],['atr',0],['bizjet',0]].forEach(([t,v],i)=>Air.put(BY[t],v,h,i));Air.put(BY.sanheli,0,h,6);Air.put(BY.turheli,0,h,7)}for(let i=0;i<60;i++)put(pk(['shyrsha','qaragai','terek','buta']),Math.floor(R()*32)-0,Math.floor(R()*3)-3)}
   for(const b of B.keys())dirtyK.add(b);markAll();roadsD=true;emit=null
 }
