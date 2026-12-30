@@ -33,6 +33,7 @@ function genAlmaty(){
   for(let x=0;x<W;x++)if(R()<.3)put(pk(TR),x,-2);
   // қала шетіндегі жайылымда мал мен аңдар өзі жайылады
   [['ajylqy',5],['aqoi',7],['asiyr',4],['atuie',2],['akiik',3],['aeshki',3]].forEach(([id,n],k)=>{const cx=5+k*10,cz=k%2?56:52;for(let i=0,g=0;i<n&&g<60;g++)if(put(id,Math.round(cx+(R()-.5)*8),Math.round(cz+(R()-.5)*6),Math.floor(R()*4)))i++});for(let i=0;i<4;i++)put('aqqu',Math.floor(riv[i%2](52+i))+(i%2),50+i*2,i);
+  growCity();
   // қызықты көліктер
   Traf.scan();const C=ITEMS.filter(t=>t.drive&&!/syra|f1|traktor|qar$/.test(t.id));C.forEach((t,i)=>Traf.place(t,0,X0+(i*11)%W,Z0+ZR[i%6],1));
   for(const b of B.keys())dirtyK.add(b);markAll();rivFit();roadsD=true;emit=null}

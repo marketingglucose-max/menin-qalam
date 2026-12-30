@@ -14,9 +14,10 @@ const Traf=(()=>{
   const PT=[[0xe0483e,0x3a2a20],[0x3f8fd8,0x2a2018],[0xf5bd2e,0x8a5a30],[0x4fae5a,0x3a2a20],[0xff8fb5,0xd9a04a],[0xffffff,0x2a2018],[0x7a4fc0,0x6a3a20],[0x2fa5a8,0x3a2a20]].map(([c,h])=>inst(null,gOf(b=>person(b,c,h,[0x3a4a78,0x2c2e34,0x6a5a48,0x4a4e56][c%4],1)),40,MAT,false));
   const bubG=gOf(b=>{b.ell(0,.055,0,.085,.05,.02,0xffffff,{seg:14,r:8});b.tri([-.045,.02,.004],[-.01,.012,.004],[-.05,-.02,.004],0xffffff);for(const i of[-1,0,1])b.ell(i*.036,.055,.018,.0105,.0105,.008,0x4a5a66,{seg:7,r:4})});let bub=null;
   const LC=inst(null,gOf(b=>loco(b)),16,MAT,false),WG=[[0x3f8fd8,GO],[RD,0x6a5a4a],[0x2fa58f,0],[GO,0x8a5a35],[0x7a4fc0,0]].map(q=>inst(null,gOf(b=>wagon(b,...q)),24,MAT,false));
-  let PL=null,LB=new Set(),cars=[],walk=[],trains=[],pend=[],own=[],roadL=[],walkL=[],railL=[],railC=new Set(),now=0,calm=0,uid=1,hl=null;
+  let PL=null,OB=[],OX=[],XT=[],shc=null,shp=null,LB=new Set(),cars=[],walk=[],trains=[],pend=[],own=[],roadL=[],walkL=[],railL=[],railC=new Set(),now=0,calm=0,uid=1,hl=null;
   const LK=new Uint8Array(N0*N0),JN=new Uint8Array(N0*N0),XW=new Uint8Array(N0*N0);
   const jr=new Map(),jw=new Map(),xreq=new Map(),xcool=new Map(),xst=new Map();let cc=new Map(),claims=new Set(),xb=new Set(),xn=new Map();
+  const shG8=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM8=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,8,32,32,32);g.addColorStop(0,'rgba(8,12,18,.62)');g.addColorStop(.6,'rgba(8,12,18,.42)');g.addColorStop(1,'rgba(8,12,18,0)');q.fillStyle=g;q.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})()});
   // ---------- жолды қайта санау ----------
   function scan(){
     roadL=[];walkL=[];railL=[];LK.fill(0);JN.fill(0);XW.fill(0);
@@ -30,8 +31,8 @@ const Traf=(()=>{
     cars=cars.filter(fix);own=own.filter(o=>o.c?cars.includes(o.c):true);
     // түзетуден кейін қабаттасып қалғандар: қаланікі кетеді, сіздікі бос орын күтеді
     {const K=[];for(const c of[...cars].sort((a,b)=>!!b.own-!!a.own)){const q=where(c);if(K.some(([e,L])=>Math.hypot(e[0]-q[0],e[1]-q[1])<1.2&&hits(e,L,q,c.L))){rel(c,()=>true);if(c.own){const p=c.P[0],o=c.own;o.x=p.x;o.z=p.z;o.r=Math.max(0,p.dout);o.c=null;pend.push(o)}cars=cars.filter(e=>e!==c)}else K.push([q,c.L])}}
-    if(PL&&PL.own&&!own.includes(PL.own))own.push(PL.own);
-    const T=env.traffic,free=roadL.filter(i=>!JN[i]&&LK[i]).length,big=Kz.at=='almaty',na=Math.min(big?MOB?85:170:MOB?55:100,Math.floor(free/(big?3.4:8)*T)),np=Math.min(MOB?90:180,Math.floor(walkL.length/5*T));
+    if(PL&&PL.own&&!own.includes(PL.own))own.push(PL.own);Park.dirty=true;
+    const T=env.traffic,free=roadL.filter(i=>!JN[i]&&LK[i]).length,big=Kz.at=='almaty',na=Math.min(big?MOB?110:250:MOB?55:100,Math.floor(free/(big?3.4:8)*T)),np=Math.min(MOB?90:180,Math.floor(walkL.length/5*T));
     let a=0;cars=cars.filter(c=>c.own||a++<na);
     walk=walk.filter(p=>isP(p.x,p.z)&&isP(p.X,p.Z)&&(p.cr<0||XW[p.cr>>2]>>(p.cr&3)&1)).slice(0,np);trains=trains.filter(t=>t.s.every(q=>isT(q.x,q.z)));
     for(let i=0;a<na&&i<500;i++){const k=roadL[Math.random()*roadL.length|0];if(JN[k])continue;if(spawnAt('a'+(Math.random()*AK.length|0),k%N0,k/N0|0,Math.random()*4|0))a++}
@@ -46,6 +47,7 @@ const Traf=(()=>{
   function spawnAt(k,x,z,r,o){const i=ix(x,z),m=LK[i],L=model(k).L;if(JN[i]&&jr.get(i)&&jr.get(i).length)return null;let dout=-1,din=r;if(m){const ds=[r,(r+1)%4,(r+3)%4,(r+2)%4].filter(d=>m>>d&1);dout=ds[0];const b=[0,1,2,3].filter(d=>d!=dout&&m>>d&1);din=m>>((dout+2)%4)&1||!b.length?dout:(b[0]+2)%4}
     const p={x,z,din,dout},c={id:uid++,k,L,P:[p],s:len(p)*.5,v:0,vm:.8+Math.random()*.3,R:[],cl:[],w:0,own:o||null},q=where(c);
     for(const e of cars){const w=where(e),D=Math.hypot(w[0]-q[0],w[1]-q[1]);if(D>(e.L+L)/2+.5)continue;if(D<(e.L+L)/2+.22&&(Math.abs(Math.cos(w[2]-q[2]))<.9||Math.cos(w[2]-q[2])>0)||hits(w,e.L,q,L))return null}
+    for(const e of XT)if(Math.abs(e.x-q[0])<1.2&&Math.abs(e.z-q[1])<1.2&&hits([e.x,e.z,e.a],e.L,q,L))return null;if(PL&&PL.pts&&Math.hypot(PL.x-q[0],PL.z-q[1])<(PL.L+L)/2+.3)return null;
     // келе жатқан көліктің алдына кенет шықпау
     if(JN[i])hold(c,0,len(p)-c.s+L/2);if(o)o.c=c;put(c);return c}
   // пайдаланушы қойған көлік: ең жақын бос жерден бастап жүреді, орын болмаса кезекте күтеді
@@ -53,10 +55,13 @@ const Traf=(()=>{
   const tryOwn=o=>!!near('u'+o.t.id+'|'+o.v,o.x,o.z,o.r,o);
   function near(k,X,Z,r0,o,M=5){for(const j of[0,1])for(let R=0;R<M;R++)for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){if(Math.max(Math.abs(a),Math.abs(b))!=R)continue;const x=X+a,z=Z+b;if(!isR(x,z)||JN[ix(x,z)]!=j)continue;for(const r of[r0,(r0+2)%4]){const c=spawnAt(k,x,z,r,o);if(c)return c}}return null}
   // пайдаланушы рульге отырғанда көлік жалпы ағыннан шығады, түскенде қайта қосылады
-  function take(c){const q=where(c),o=c.own;cars=cars.filter(e=>e!==c);rel(c,()=>true);if(o)o.c=null;return{k:c.k,L:c.L,own:o,x:q[0],z:q[1],a:q[2]}}
+  function take(c){const q=where(c),o=c.own;cars=cars.filter(e=>e!==c);rel(c,()=>true);if(o)o.c=null;return{k:c.k,L:c.L,own:o,x:q[0],z:q[1],a:q[2],fuel:c.fuel}}
   function give(p){const x=Math.floor(p.x+HF),z=Math.floor(p.z+HF),r=dirOf(p.a);if(p.own){const o=p.own;o.x=x;o.z=z;o.r=r;if(!tryOwn(o))pend.push(o);return o.c}return near(p.k,x,z,r,null,9)}
   const onPath=(c,e)=>{let s=c.s+e;for(const q of c.P){const L=len(q);if(s<=L)return bez(q,q.din,q.dout<0?q.din:q.dout,LN,s/L);s-=L}return null};
-  function wary(c){let S=9;for(let e=c.L/2;e<c.L/2+1.3;e+=.11){const p=onPath(c,e);if(!p)break;if(PL.pts.some(b=>Math.hypot(p[0]-b[0],p[1]-b[1])<.2)){S=e-c.L/2-.16;break}}return S}
+  function wary(c,O){let S=9;const r=O.hero?.155:.2;for(let e=c.L/2;e<c.L/2+1.3;e+=.11){const p=onPath(c,e);if(!p)break;if(O.pts.some(b=>Math.hypot(p[0]-b[0],p[1]-b[1])<r)){S=e-c.L/2-.16;break}}return S}
+  // тоқтап тұрған көлік иесі кеткен соң ағынға қосылады
+  function join(c){const x=Math.floor(c.x+HF),z=Math.floor(c.z+HF),r=dirOf(c.a);if(c.k[0]=='u'){const[id,v]=c.k.slice(1).split('|');place(BY[id],+v,x,z,r)}else near(c.k,x,z,r,null,9)}
+  function adopt(p){if(p.k[0]=='u'&&!p.own){const[id,v]=p.k.slice(1).split('|');own.push(p.own={t:BY[id],v:+v,x:Math.floor(p.x+HF),z:Math.floor(p.z+HF),r:0,c:null})}return p}
   function drop(c){cars=cars.filter(q=>q!==c);own=own.filter(o=>o.c!==c);rel(c,()=>true)}
   // ---------- қиылыс кезегі ----------
   const hold=(c,i,d)=>{const p=c.P[i],k=ci(p),e={c,k,m:p.din*4+Math.max(0,p.dout),d};c.R.push(e);jr.has(k)?jr.get(k).push(e):jr.set(k,[e])};
@@ -67,7 +72,7 @@ const Traf=(()=>{
     const E=c.P[j],ei=ci(E),A=c.P[i-1],ids=[];
     const a=ci(A)*4+A.dout;if(XW[a>>2]>>A.dout&1){if(busyX(a)){c.y=1;return false}ids.push([a,0])}
     const es=(E.din+2)%4,e=ei*4+es;if(!JN[ei]&&XW[ei]>>es&1){if(busyX(e)){c.y=1;return false}ids.push([e,1])}
-    if(PL&&PL.pts)for(const q of J){const e=Math.hypot(c.P[q].x+.5-HF-PL.x,c.P[q].z+.5-HF-PL.z);if(e<.62||e<1.25&&PL.v>.3)return false}
+    for(const O of OB)for(const q of J){const e=Math.hypot(c.P[q].x+.5-HF-O.x,c.P[q].z+.5-HF-O.z);if(e<(O.hero?.4:O===PL?.62:.5)||e<1.25&&O.v>.3)return false}
     for(const q of J){const k=ci(c.P[q]),m=c.P[q].din*4+c.P[q].dout;if(O0[k]==6&&railC.has(k))return false;const w=jw.get(k),blk=(jr.get(k)||[]).some(r=>r.c!==c&&CF[m][r.m]);if(blk){if(c.w>2.5&&(!w||w.t<now-.3||w.c===c||w.w<c.w))jw.set(k,{c,w:c.w,m,t:now});return false}if(w&&w.c!==c&&w.t>now-.3&&CF[m][w.m])return false}
     if(JN[ei]){if((jr.get(ei)||[]).length)return false}
     const need=c.L+.12,rear=(k,din)=>{let r=9;for(const q of cc.get(k)||[])if(q!==c&&q.d0==din)r=Math.min(r,q.s0-q.L/2);return r};if(rear(ei,E.din)<need)return false;
@@ -78,7 +83,7 @@ const Traf=(()=>{
   function drive(c,dt){
     extend(c,3);const p=c.P[0],L0=len(p);if(p.dout<0){c.v=0;return}
     let S=9,acc=-c.s,lead=9;for(let i=0;i<Math.min(4,c.P.length);i++){const q=c.P[i];for(const e of cc.get(ci(q))||[]){if(e===c||e.d0!=q.din)continue;if(i==0&&!(e.s0>c.s0||e.s0==c.s0&&e.id>c.id))continue;const g=acc+e.s0-(e.L+c.L)/2-.11;if(g<lead)lead=g}acc+=len(q)}
-    S=lead;if(LB.size){let e=len(c.P[0])-c.s;for(let i=1;i<4&&c.P[i]&&e<3;i++){if(LB.has(ci(c.P[i]))&&!LB.has(ci(c.P[i-1]))){S=Math.min(S,e-.06-c.L/2);break}e+=len(c.P[i])}}if(PL&&PL.pts&&Math.abs(PL.x-c.P[0].x-.5+HF)<3.2&&Math.abs(PL.z-c.P[0].z-.5+HF)<3.2)S=Math.min(S,wary(c));let d=L0-c.s;c.y=0;for(let i=1;i<3&&c.P[i];i++){const k=ci(c.P[i]);if(JN[k]&&!c.R.some(e=>e.k==k)){const A=c.P[i-1],stop=d-(XW[ci(A)]>>A.dout&1?.28:.04)-c.L/2;if(lead<stop||d>1.7||!gate(c,i,d))S=Math.min(S,stop);break}d+=len(c.P[i])}
+    S=lead;if(LB.size){let e=len(c.P[0])-c.s;for(let i=1;i<4&&c.P[i]&&e<3;i++){if(LB.has(ci(c.P[i]))&&!LB.has(ci(c.P[i-1]))){S=Math.min(S,e-.06-c.L/2);break}e+=len(c.P[i])}}for(const O of OB)if(Math.abs(O.x-c.P[0].x-.5+HF)<3.2&&Math.abs(O.z-c.P[0].z-.5+HF)<3.2)S=Math.min(S,wary(c,O));let d=L0-c.s;c.y=0;for(let i=1;i<3&&c.P[i];i++){const k=ci(c.P[i]);if(JN[k]&&!c.R.some(e=>e.k==k)){const A=c.P[i-1],stop=d-(XW[ci(A)]>>A.dout&1?.28:.04)-c.L/2;if(lead<stop||d>1.7||!gate(c,i,d))S=Math.min(S,stop);break}d+=len(c.P[i])}
     // тұйықта кері бұрылатын ұяшыққа бір-бірден кіреді
     d=L0-c.s;for(let i=1;i<3&&c.P[i];i++){const q=c.P[i];if(!JN[ci(q)]&&uturn(q)&&!uFree(q,c)){S=Math.min(S,d-.03-c.L/2);break}d+=len(q)}
     if(!c.P[1])S=Math.min(S,L0-c.s-c.L/2);S=Math.max(0,S);
@@ -111,7 +116,7 @@ const Traf=(()=>{
     if(p.go&&p.u==0&&O0[ix(p.X,p.Z)]==6&&railC.has(ix(p.X,p.Z)))return;if(LB.size&&p.go&&p.u==0&&LB.has(ix(p.X,p.Z))&&!LB.has(ix(p.x,p.z)))return;
     if(!p.go){p.w+=dt;const id=p.cr,cool=(xcool.get(id)||0)>now,n=xn.get(id)||0;if(!cool)xreq.set(id,now);if(now>calm&&!cool&&!xb.has(id)&&!claims.has(id)&&(!n||now-(xst.get(id)||0)<1.2)){p.go=true;if(!n)xst.set(id,now);xn.set(id,n+1)}else if(p.w>16){p.no=id;p.X=p.x;p.Z=p.z;p.K=p.k;next(p)}return}
     // сіз айдаған көліктің алдында тоқтайды, жол босамаса кері бұрылады
-    if(PL&&PL.pts&&Math.abs(PL.x-p.A[0])<2.5&&Math.abs(PL.z-p.A[1])<2.5){const f=u=>{const X=p.A[0]+(p.B[0]-p.A[0])*u,Z=p.A[1]+(p.B[1]-p.A[1])*u;return Math.min(...PL.pts.map(b=>Math.hypot(b[0]-X,b[1]-Z)))},d=f(p.u),e=f(Math.min(1,p.u+.05/p.l));if(e<.2&&e<=d){p.w+=dt;if(p.w>1.2){p.w=0;[p.A,p.B,p.x,p.z,p.k,p.X,p.Z,p.K,p.u]=[p.B,p.A,p.X,p.Z,p.K,p.x,p.z,p.k,1-p.u]}return}}
+    for(const O of OB)if(Math.abs(O.x-p.A[0])<1.6&&Math.abs(O.z-p.A[1])<1.6){const f=u=>{const X=p.A[0]+(p.B[0]-p.A[0])*u,Z=p.A[1]+(p.B[1]-p.A[1])*u;return Math.min(...O.pts.map(b=>Math.hypot(b[0]-X,b[1]-Z)))},d=f(p.u),e=f(Math.min(1,p.u+.05/p.l));if(e<(O.hero?.085:.2)&&e<=d){p.w+=dt;if(p.w>1.2){p.w=0;[p.A,p.B,p.x,p.z,p.k,p.X,p.Z,p.K,p.u]=[p.B,p.A,p.X,p.Z,p.K,p.x,p.z,p.k,1-p.u]}return}}
     p.u+=p.sp*(p.cr>=0?1.6:1)*dt/p.l;if(p.u>=1){if(p.cr>=0&&(xn.get(p.cr)||0)<=1)xcool.set(p.cr,now+3);if(!next(p))p.u=0}}
   // ---------- пойыз ----------
   // Қос жол: әр ұяшықта екі рельс жолы қатар жатыр, пойыз әрқашан өз бағытының оң жағымен жүреді.
@@ -140,7 +145,7 @@ const Traf=(()=>{
   const free2=(t,o)=>{for(const[k,u]of jl)if(u==t&&!(o&&o.has(k)))jl.delete(k)};
   function blocked(t){const A=[];for(let e=.3;e<=2.4;e+=.3){const p=tat(t,e);if(!p)break;A.push(p)}
     if(LB.size&&A.some(a=>LB.has(ix(Math.floor(a[0]+HF),Math.floor(a[1]+HF))))&&!LB.has(ix(Math.floor(t.x+HF),Math.floor(t.z+HF))))return true;
-    if(PL&&PL.pts)for(const b of PL.pts)for(const a of A)if(Math.hypot(a[0]-b[0],a[1]-b[1])<.34)return true;
+    for(const O of OB)for(const b of O.pts)for(const a of A)if(Math.abs(a[0]-b[0])<.34&&Math.hypot(a[0]-b[0],a[1]-b[1])<.34)return true;
     for(const u of trains)if(u!=t&&u.B)for(const b of u.B)for(const a of A)if(Math.abs(a[0]-b[0])<.36&&Math.abs(a[1]-b[1])<.36&&Math.hypot(a[0]-b[0],a[1]-b[1])<.36)return true;
     // тұйық: шығып үлгермеген пойызды күтеді
     if(t.end&&!t.zone){const h=t.s[t.s.length-1],k=ci(h);if(trains.some(u=>u!=t&&u.zone==k))return true;if(t.D-t.d<9.2)t.zone=k}
@@ -156,22 +161,24 @@ const Traf=(()=>{
       for(let i=0;i<=t.n+1;i++){const e=-i*.94,p=tat(t,Math.min(e+.3,t.D-t.d)),q=tat(t,e-.3);if(!p||!q)continue;const L=i==0||i==t.n+1,x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,a=Math.atan2(p[0]-q[0],p[1]-q[1]);if(!i){t.x=x;t.z=z;t.a=a;if(t.hide)continue}M4.makeRotationY(a+(i==t.n+1?Math.PI:0)).setPosition(x,.03,z);if(L){if(nl<LC.cap)LC.setMatrixAt(nl++,M4);if(!i&&t.v>.2&&Math.random()<dt*5)puff(x+Math.sin(a)*.35,.55,z+Math.cos(a)*.35,0,.5,0,1.4,.05,0xffffff,0,.06)}else{const k=(i+t.c*2)%WG.length;if(nw[k]<WG[k].cap)WG[k].setMatrixAt(nw[k]++,M4)}}}
     LC.count=nl;LC.instanceMatrix.needsUpdate=true;WG.forEach((m,i)=>{m.count=nw[i];m.instanceMatrix.needsUpdate=true})}
   // ---------- бір қадам ----------
-  function sim(dt){now+=dt;
+  const obst=()=>{OB=PL&&PL.pts?[PL,...OX]:OX};
+  function sim(dt){now+=dt;obst();
     if(pend.length&&Math.random()<dt*4){const o=pend.shift();if(own.includes(o)&&!tryOwn(o))pend.push(o)}
     cc=new Map();claims=new Set();xb=new Set();for(const c of cars){const p=c.P[0],i=ci(p);c.i0=i;c.d0=p.din;c.s0=c.s;cc.has(i)?cc.get(i).push(c):cc.set(i,[c]);for(const e of c.cl)claims.add(e.id);if(XW[i]&&p.dout>=0){const L=len(p);if(L-c.s<.25+c.L/2)xb.add(i*4+p.dout);if(c.s<.25+c.L/2)xb.add(i*4+(p.din+2)%4)}}
     if(PL&&PL.pts&&Math.abs(PL.v)>.25){const X=Math.floor(PL.x+HF),Z=Math.floor(PL.z+HF);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(inb(X+a,Z+b)){const i=ix(X+a,Z+b);for(let d=0;d<4;d++)if(XW[i]>>d&1)xb.add(i*4+d)}}
     xn=new Map();for(const p of walk)if(p.cr>=0&&p.go)xn.set(p.cr,(xn.get(p.cr)||0)+1);
     meet(dt);for(const p of walk)if(!p.fol)stroll(p,dt);for(const p of walk)if(p.fol)stroll(p,dt);for(const c of[...cars].sort((a,b)=>b.w-a.w))drive(c,dt)}
   function draw(dt){for(const m of MD.values()){m.n=0}const night=cur.n>.3,H=[];
-    for(const c of PL&&PL.k&&!PL.hide?[...cars,PL]:cars){const m=model(c.k),p=c===PL?[c.x,c.z,c.a]:where(c);c.pos=p;let dy=0;const M=m.M[m.n]||(m.M[m.n]=new THREE.Matrix4());M.makeRotationY(p[2]).scale(V3.set(m.s,m.s,m.s)).setPosition(p[0],.012,p[1]);m.n++;if(night)H.push([p[0]+Math.sin(p[2])*(c.L/2+.42),p[1]+Math.cos(p[2])*(c.L/2+.42),p[2]])}
+    const near8=Hero.on||Drive.on,CS8=[],PS8=[];for(const c of[...cars,...XT,...PL&&PL.k&&!PL.hide?[PL]:[]]){const m=model(c.k),st=c.x!==undefined,p=st?[c.x,c.z,c.a]:where(c);if(!st)c.pos=p;const gy=st?(c.gy||0):0;if(near8&&Math.abs(p[0]-view.x)<16&&Math.abs(p[1]-view.z)<16)CS8.push([p,c.L,gy]);const M=m.M[m.n]||(m.M[m.n]=new THREE.Matrix4());M.makeRotationY(p[2]).scale(V3.set(m.s,m.s,m.s)).setPosition(p[0],.012+gy,p[1]);m.n++;if(night&&(!st||c===PL))H.push([p[0]+Math.sin(p[2])*(c.L/2+.42),p[1]+Math.cos(p[2])*(c.L/2+.42),p[2]])}
     for(const m of MD.values()){if(m.n){m.mesh=inst(m.mesh,m.g,m.n,MAT,false);for(let i=0;i<m.n;i++)m.mesh.setMatrixAt(i,m.M[i]);m.mesh.instanceMatrix.needsUpdate=true}if(m.mesh)m.mesh.count=m.n}
-    if(H.length){hl=inst(hl,glG,H.length,glMat,false);H.forEach((q,i)=>hl.setMatrixAt(i,M4.makeRotationY(q[2]).scale(V3.set(.24,1,.5)).setPosition(q[0],.04+(i%5)*.0012,q[1])));hl.instanceMatrix.needsUpdate=true}if(hl)hl.count=H.length;
-    const BL=[],n=PT.map(()=>0);for(const p of walk){const q=PT[p.m];if(n[p.m]>=q.cap)continue;const a=Math.atan2(p.B[0]-p.A[0],p.B[1]-p.A[1]),u=p.go?Math.min(1,p.u):0,J=p.fol?p.fol.j+.105:p.j;let x=p.A[0]+(p.B[0]-p.A[0])*u+Math.cos(a)*J,z=p.A[1]+(p.B[1]-p.A[1])*u-Math.sin(a)*J;if(p.p&&Math.hypot(p.p[0]-x,p.p[1]-z)<.8){const K=p.cr>=0&&p.go?1:Math.min(1,dt*(p.tk?1:7));x=p.p[0]+(x-p.p[0])*(p.tk?0:K);z=p.p[1]+(z-p.p[1])*(p.tk?0:K);if(p.tk)for(const q of p.tk.L)if(q!==p&&q.p){const d=Math.hypot(q.p[0]-x,q.p[1]-z)||.01;if(d<.14){x-=(q.p[0]-x)/d*dt*.08;z-=(q.p[1]-z)/d*dt*.08}}}p.p=[x,z];let b=a;if(p.tk&&p.tk.L.length>1){let sx=0,sz=0;for(const q of p.tk.L)if(q!==p&&q.p){sx+=q.p[0]-x;sz+=q.p[1]-z}b=Math.atan2(sx,sz)}if(p.a===undefined)p.a=a;let e=b-p.a;e=Math.atan2(Math.sin(e),Math.cos(e));p.a+=e*Math.min(1,dt*9);
-      const G=p.tk?Math.max(0,Math.sin(now*2.6+p.ph*5)):0,S=p.kid?.62:.85;if(p.tk&&p.tk.L.length>1&&G>.55&&Math.floor(now*.42+p.ph)%p.tk.L.length==p.tk.L.indexOf(p))BL.push([x,z,G]);q.setMatrixAt(n[p.m]++,M4.makeRotationY(p.a+(p.tk?Math.sin(now*1.7+p.ph)*.16:0)).scale(V3.set(S,S*(1+G*.025),S)).setPosition(x,.012,z))}
+    if(H.length){hl=inst(hl,glG,H.length,glMat,false);H.forEach((q,i)=>hl.setMatrixAt(i,M4.makeRotationY(q[2]).scale(V3.set(.24,1,.5)).setPosition(q[0],.04+(i%5)*.0012,q[1])));hl.instanceMatrix.needsUpdate=true}if(hl)hl.count=H.length;shc=inst(shc,shG8,Math.max(8,CS8.length),shM8,false);CS8.forEach(([p,L,y],i)=>shc.setMatrixAt(i,M4.makeRotationY(p[2]).scale(V3.set(.29,1,L+.13)).setPosition(p[0],y+.013+(i%4)*.0006,p[1])));shc.count=CS8.length;shc.instanceMatrix.needsUpdate=true;
+    const BL=[],n=PT.map(()=>0);for(const p of walk){const q=PT[p.m];if(n[p.m]>=q.cap&&!p.fg)continue;const a=Math.atan2(p.B[0]-p.A[0],p.B[1]-p.A[1]),u=p.go?Math.min(1,p.u):0,J=p.fol?p.fol.j+.105:p.j;let x=p.A[0]+(p.B[0]-p.A[0])*u+Math.cos(a)*J,z=p.A[1]+(p.B[1]-p.A[1])*u-Math.sin(a)*J;if(p.p&&Math.hypot(p.p[0]-x,p.p[1]-z)<.8){const K=p.cr>=0&&p.go?1:Math.min(1,dt*(p.tk?1:7));x=p.p[0]+(x-p.p[0])*(p.tk?0:K);z=p.p[1]+(z-p.p[1])*(p.tk?0:K);if(p.tk)for(const q of p.tk.L)if(q!==p&&q.p){const d=Math.hypot(q.p[0]-x,q.p[1]-z)||.01;if(d<.14){x-=(q.p[0]-x)/d*dt*.08;z-=(q.p[1]-z)/d*dt*.08}}}p.p=[x,z];let b=a;if(p.tk&&p.tk.L.length>1){let sx=0,sz=0;for(const q of p.tk.L)if(q!==p&&q.p){sx+=q.p[0]-x;sz+=q.p[1]-z}b=Math.atan2(sx,sz)}if(p.a===undefined)p.a=a;let e=b-p.a;e=Math.atan2(Math.sin(e),Math.cos(e));p.a+=e*Math.min(1,dt*9);
+      const G=p.tk?Math.max(0,Math.sin(now*2.6+p.ph*5)):0,S=p.kid?.62:.85;if(p.tk&&p.tk.L.length>1&&G>.55&&Math.floor(now*.42+p.ph)%p.tk.L.length==p.tk.L.indexOf(p))BL.push([x,z,G]);if(near8&&Math.abs(x-view.x)<9&&Math.abs(z-view.z)<9)PS8.push([x,z]);if(p.fg)continue;q.setMatrixAt(n[p.m]++,M4.makeRotationY(p.a+(p.tk?Math.sin(now*1.7+p.ph)*.16:0)).scale(V3.set(S,S*(1+G*.025),S)).setPosition(x,.012,z))}
+    shp=inst(shp,shG8,Math.max(8,PS8.length),shM8,false);PS8.forEach((q,i)=>shp.setMatrixAt(i,M4.makeScale(.13,1,.13).setPosition(q[0],.0125,q[1])));shp.count=PS8.length;shp.instanceMatrix.needsUpdate=true;
     bub=inst(bub,bubG,Math.max(1,BL.length),MAT,false);bub.count=BL.length;const by=Math.atan2(cam.position.x-view.x,cam.position.z-view.z);BL.forEach((q,i)=>bub.setMatrixAt(i,M4.makeRotationY(by).scale(V3.set(q[2],q[2],q[2])).setPosition(q[0],.31,q[1])));bub.instanceMatrix.needsUpdate=true;PT.forEach((m,i)=>{m.count=n[i];m.instanceMatrix.needsUpdate=true})}
   // жол түзуленгенде астындағы жолы кеткен көліктер ең жақын жолға ауысады
   const replant=()=>{for(const o of own)if(o.c&&!isR(o.c.P[0].x,o.c.P[0].z)){const p=o.c.P[0];o.x=p.x;o.z=p.z;o.r=Math.max(0,p.dout);cars=cars.filter(c=>c!==o.c);rel(o.c,()=>true);o.c=null;pend.push(o)}};
-  return{scan,place,drop,take,give,near,replant,rnb,set lift(s){LB=s},
+  return{join,adopt,AK:AK.length,set obs(v){OX=v},get obs(){return OB},set extra(v){XT=v},disown(o){const i=own.indexOf(o);if(i>=0)own.splice(i,1);pend=pend.filter(q=>q!==o)},scan,place,drop,take,give,near,replant,rnb,set lift(s){LB=s},
     // көпір үстінде ешкім жоқ па
     empty:s=>{const h=q=>s.has(ix(Math.floor(q[0]+HF),Math.floor(q[1]+HF)));return!cars.some(c=>{const q=where(c),a=Math.sin(q[2])*(c.L/2+.05),b=Math.cos(q[2])*(c.L/2+.05);return h(q)||h([q[0]+a,q[1]+b])||h([q[0]-a,q[1]-b])})&&!walk.some(p=>s.has(ix(p.x,p.z))||p.go&&p.u>0&&s.has(ix(p.X,p.Z)))&&!trains.some(t=>(t.B||[]).some(h))},set player(p){PL=p},get player(){return PL},
     pickT(p){if(!p)return null;let b=null,bd=.45;for(const t of trains)for(const q of t.B||[]){const d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=t}}return b},
