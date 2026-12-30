@@ -58,7 +58,7 @@ const MAT=mkMat(UN),BMAT=mkMat(UN,{},{BUILD:1});
 const sun=new THREE.DirectionalLight(0xffffff,1),hemi=new THREE.HemisphereLight(0xffffff,0xffffff,1);sc.add(sun,sun.target,hemi);
 sun.position.set(-34,44,28);sun.castShadow=true;{const c=sun.shadow.camera,s=MOB?2048:4096;c.left=c.bottom=-48;c.right=c.top=48;c.near=1;c.far=130;sun.shadow.mapSize.set(s,s);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03}
 const TIMES={tan:{s:0xffc79a,si:.8,h:0xd9d3dc,g:0x8c8478,hi:.5,n:.2,z:0x7f9fc0,w:0xf0cdb0},kun:{s:0xfff0da,si:.86,h:0xc9dcf0,g:0x948c72,hi:.55,n:0,z:0x4a84c4,w:0xcbdde8},kesh:{s:0xff9a5c,si:.72,h:0xc7a9b4,g:0x6a5a5c,hi:.46,n:.65,z:0x4d5a8a,w:0xe8a077},tun:{s:0x8fa8e0,si:.24,h:0x55689c,g:0x262c48,hi:.46,n:1,z:0x070d20,w:0x1c2844}};
-const env={time:'kun',weather:'ashyq',traffic:1,sound:true,auto:false},cur={s:new THREE.Color(0xfff1d6),h:new THREE.Color(0xe4f1ff),g:new THREE.Color(0x948c72),w:new THREE.Color(0xcbdde8),z:new THREE.Color(0x4a84c4),si:.86,hi:.55,n:0};
+const env={time:'kun',weather:'ashyq',traffic:1,sound:true,vol:.5,auto:false},cur={s:new THREE.Color(0xfff1d6),h:new THREE.Color(0xe4f1ff),g:new THREE.Color(0x948c72),w:new THREE.Color(0xcbdde8),z:new THREE.Color(0x4a84c4),si:.86,hi:.55,n:0};
 const tmpC=new THREE.Color();
 // ---------- Аспан, дала және таулар ----------
 sc.fog=new THREE.Fog(0xcbdde8,120,620);
@@ -91,7 +91,7 @@ function setTerrain(o){TERR={mt:0,dry:.4,sea:0,sx:-84,...o};if(terM){sc.remove(t
 const G0=new Uint8Array(N0*N0),O0=new Uint8Array(N0*N0),occ=new Int32Array(N0*N0),objs=new Map();let nid=1;
 const land=new Uint8Array(NC*NC),LAND0=[];for(let z=3;z<7;z++)for(let x=3;x<7;x++)LAND0.push(z*NC+x);
 const ix=(x,z)=>z*N0+x,inb=(x,z)=>x>=0&&z>=0&&x<N0&&z<N0&&land[(z>>4)*NC+(x>>4)]>0;
-const WM={g:(x,z)=>G0[ix(x,z)],o:(x,z)=>O0[ix(x,z)],in:inb};
+let UPB=new Set();const WM={g:(x,z)=>G0[ix(x,z)],o:(x,z)=>UPB.has(ix(x,z))?0:O0[ix(x,z)],in:inb};// UPB — кеме өтуі үшін көтерілген көпір
 const dirtyC=new Set(),dirtyK=new Set();let roadsD=true;
 const GMAT=t=>{const m=new THREE.MeshLambertMaterial({map:t});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',SOFT)};return m};
 const chG=new THREE.PlaneGeometry(CH,CH).rotateX(-Math.PI/2);
@@ -119,17 +119,17 @@ const markAll=()=>{land.forEach((v,k)=>{if(v){const X=(k%NC)*CH,Z=(k/NC|0)*CH;fo
 function flushGround(max){const up=new Set();for(const i of dirtyC){if(max--<=0)break;dirtyC.delete(i);const x=i%N0,z=i/N0|0,k=(z>>4)*NC+(x>>4),q=chunks[k];if(!q)continue;const s=q.px/(CS*CH);q.c.setTransform(s,0,0,s,(x&15)*CS*s,(z&15)*CS*s);paintCell(q.c,WM,x,z);up.add(k)}up.forEach(k=>{chunks[k].t.needsUpdate=true})}
 // ---------- Модель топтары ----------
 const B=new Map(),pal=(t,v)=>{const q=v&&PAL[v]||t.p||[W,RD,GO];return{w:q[0],r:q[1],a:q[2]}};
-function geoOf(t,v,m){const b=new Geo();t.fn(b,pal(t,v),m);return b.build()}
+function geoOf(t,v,m,na){const b=new Geo();b.na=na;t.fn(b,pal(t,v),m);return b.build()}
 const fmask=o=>{let m=0;[[0,1],[1,0],[0,-1],[-1,0]].forEach(([a,b],i)=>{const X=o.x+a,Z=o.z+b;if(inb(X,Z)){const q=objs.get(occ[ix(X,Z)]);if(q&&q.t.fence)m|=1<<i}});return m};
 const keyOf=o=>o.t.id+'|'+(o.v||0)+'|'+(o.t.fence?(fmask(o)||(o.r%2?5:10)):0);
 const M4=new THREE.Matrix4(),M5=new THREE.Matrix4(),Eu=new THREE.Euler(),V3=new THREE.Vector3();
 const dims=(t,r)=>r%2?[t.d,t.w]:[t.w,t.d];
 function matOf(o,m=new THREE.Matrix4()){const[w,d]=dims(o.t,o.r);let a=o.t.fence?0:o.r*Math.PI/2,s=1;if(o.t.rnd){const h=hsh(o.x,o.z,7);a+=(h-.5)*(o.t.cat=='tab'?6:.9);s=.86+hsh(o.x,o.z,8)*.28}m.makeRotationY(a);if(s!=1)m.scale(V3.set(s,s,s));m.setPosition(o.x+w/2-HF,o.t.on=='water'?-.0:0,o.z+d/2-HF);return m}
-function batch(k){let b=B.get(k);if(!b){const[id,v,m]=k.split('|'),t=BY[id];b={t,v:+v,geo:geoOf(t,+v,+m),set:new Set(),bs:new Set(),bm:null,mesh:null,an:(t.anim||[]).map(a=>{const q=new Geo();a.f(q,pal(t,+v));return{a,geo:q.build(),mesh:null}})};B.set(k,b)}return b}
+function batch(k){let b=B.get(k);if(!b){const[id,v,m]=k.split('|'),t=BY[id];b={t,v:+v,geo:geoOf(t,+v,+m,!!t.herd),set:new Set(),bs:new Set(),bm:null,mesh:null,an:(t.anim||[]).map(a=>{const q=new Geo();a.f(q,pal(t,+v));return{a,geo:q.build(),mesh:null}})};B.set(k,b)}return b}
 function inst(old,geo,n,mat=MAT,sh=true){if(old&&old.cap>=n)return old;if(old){sc.remove(old);old.dispose()}const cap=Math.max(4,Math.ceil(n*1.5)),m=new THREE.InstancedMesh(geo,mat,cap);m.cap=cap;m.frustumCulled=false;m.castShadow=m.receiveShadow=sh;sc.add(m);return m}
-function rebuild(k){const b=B.get(k);if(!b)return;const n=b.set.size;b.mesh=inst(b.mesh,b.geo,n);b.mesh.count=n;b.mats=[];let i=0;for(const o of b.set){const m=matOf(o);if(o.h)m.scale(V3.set(0,0,0));b.mats.push(m);b.mesh.setMatrixAt(i++,m)}b.mesh.instanceMatrix.needsUpdate=true;for(const q of b.an){q.mesh=inst(q.mesh,q.geo,n,MAT,false);q.mesh.count=n}}
-function link(o){o.k=keyOf(o);const b=batch(o.k);(o.e?b.bs:b.set).add(o);dirtyK.add(o.k);if(o.e)Site.dirty=true}
-function unlink(o){const b=B.get(o.k);if(b){b.set.delete(o);if(b.bs.delete(o))Site.dirty=true;dirtyK.add(o.k)}}
+function rebuild(k){const b=B.get(k);if(!b)return;const n=b.set.size,t0=b.t;b.mesh=inst(b.mesh,b.geo,n);b.mesh.count=n;b.mats=[];let i=0;for(const o of b.set){const m=matOf(o);if(o.h||t0.live)m.scale(V3.set(0,0,0));b.mats.push(m);b.mesh.setMatrixAt(i++,m)}b.mesh.instanceMatrix.needsUpdate=true;for(const q of b.an){q.mesh=inst(q.mesh,q.geo,n,MAT,false);q.mesh.count=n}}
+function link(o){o.k=keyOf(o);const b=batch(o.k);(o.e?b.bs:b.set).add(o);dirtyK.add(o.k);if(o.e)Site.dirty=true;if(o.t.live||o.t.herd)Fauna.dirty=true}
+function unlink(o){const b=B.get(o.k);if(b){b.set.delete(o);if(b.bs.delete(o))Site.dirty=true;dirtyK.add(o.k)}if(o.t.live||o.t.herd)Fauna.dirty=true}
 const relinkF=o=>{if(!o.t.fence)return;for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]]){const X=o.x+a,Z=o.z+b;if(!inb(X,Z))continue;const q=objs.get(occ[ix(X,Z)]);if(q&&q.t.fence&&keyOf(q)!=q.k){unlink(q);link(q)}}};
 const cells=(t,x,z,r,f)=>{const[w,d]=dims(t,r);for(let a=0;a<w;a++)for(let b=0;b<d;b++)if(f(x+a,z+b)===false)return false;return true};
 function can(t,x,z,r,ig){return cells(t,x,z,r,(X,Z)=>{if(!inb(X,Z))return false;const i=ix(X,Z);if(occ[i]&&occ[i]!=ig)return false;if(t.on=='any')return;if(O0[i])return !!t.drive&&isRoad(O0[i])?undefined:false;if((t.on=='water')!=(G0[i]==1))return false})}
@@ -139,17 +139,20 @@ function rem(o){const fi=FX.findIndex(f=>f.o===o&&!f.del);if(fi>=0){sc.remove(FX
 function setO(x,z,v){const i=ix(x,z),ob=objs.get(occ[i]);if(ob&&ob.t.on!='any')return false;const c=O0[i];if(v&&(isRail(v)&&isRoad(c)||isRoad(v)&&isRail(c)))v=6;if(c==v)return false;O0[i]=v;mark(x,z);roadsD=true;return true}
 function setG(x,z,v){const i=ix(x,z),ob=objs.get(occ[i]);if(G0[i]==v)return false;if(ob&&ob.t.on!='any'&&(v==1)!=(G0[i]==1))return false;G0[i]=v;mark(x,z);roadsD=true;return true}
 // сақтау пішімі
+const dirOf=a=>{let b=0,bd=-9;for(let d=0;d<4;d++){const q=Math.sin(a)*DX[d]+Math.cos(a)*DZ[d];if(q>bd){bd=q;b=d}}return b};
 const gIx=ix,gCan=can,gAdd=add; // дайын қала құрастырғышқа
 const rle=a=>{let s='',i=0;while(i<a.length){let n=1;while(a[i+n]==a[i]&&n<4096)n++;s+=a[i].toString(36)+(n>1?n:'')+'.';i+=n}return s};
 const unrle=(s,a)=>{let i=0;a.fill(0);for(const p of s.split('.')){if(!p)continue;const v=parseInt(p[0],36)||0,n=+p.slice(1)||1;for(let k=0;k<n&&i<a.length;k++)a[i++]=v}};
-const ser=()=>({v:2,n:$('cname').value,l:[...land].join(''),g:rle(G0),o:rle(O0),b:[...objs.values()].map(o=>o.e?[o.t.id,o.x,o.z,o.r,o.v,Math.round(o.e/1000),o.D]:[o.t.id,o.x,o.z,o.r,o.v]),c:Traf.save(),a:Air.save()});
+const ser=()=>({v:2,y:1,n:$('cname').value,l:[...land].join(''),g:rle(G0),o:rle(O0),b:[...objs.values()].map(o=>o.e?[o.t.id,o.x,o.z,o.r,o.v,Math.round(o.e/1000),o.D]:[o.t.id,o.x,o.z,o.r,o.v]),c:Traf.save(),a:Air.save()});
 function load(d){const g=new Uint8Array(N0*N0),o=new Uint8Array(N0*N0),D=d.v==2?0:48;
   // 1-нұсқадағы қала 64×64 болатын: жаңа картаның ортасына көшіреміз
   if(D)for(const[s,a]of[[d.g,g],[d.o,o]]){const q=new Uint8Array(4096);unrle(s||'',q);for(let i=0;i<4096;i++)a[((i>>6)+D)*N0+(i&63)+D]=q[i]}else{unrle(d.g||'',g);unrle(d.o||'',o)}
   const L=[];if(!D&&typeof d.l=='string')for(let k=0;k<land.length;k++)if(d.l[k]=='1')L.push(k);const LL=L.length?L:LAND0;if(LL.length!=land.reduce((a,v)=>a+v,0)||LL.some(k=>!land[k])){const was=land.slice();setLand(LL);land.forEach((v,k)=>{if(v!=was[k])for(const n of[k,...ln(k)])if(land[n]){const X=(n%NC)*CH,Z=(n/NC|0)*CH;for(let z=Z;z<Z+CH;z++)for(let x=X;x<X+CH;x++)dirtyC.add(ix(x,z))}})}
   for(let i=0;i<g.length;i++){if(g[i]>=BASES.length)g[i]=0;if(o[i]>=OVERS.length)o[i]=0;if(g[i]!=G0[i]||o[i]!=O0[i]){G0[i]=g[i];O0[i]=o[i];mark(i%N0,i/N0|0)}}FX.splice(0).forEach(f=>sc.remove(f.g));
-  for(const b of B.values()){b.set.clear();b.bs.clear()}Site.dirty=true;for(const k of B.keys())dirtyK.add(k);objs.clear();occ.fill(0);for(const q of d.b||[]){const t=BY[q[0]],x=(q[1]|0)+D,z=(q[2]|0)+D,r=q[3]&3;if(t&&cells(t,x,z,r,(X,Z)=>inb(X,Z)&&!occ[ix(X,Z)]))add(t,x,z,r,q[4]|0,(+q[5]||0)*1000,+q[6]||0)}
-  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Traf.restore(d.c||[]);Air.restore(d.a,d.v!=2||!d.a);seaFit()}
+  for(const b of B.values()){b.set.clear();b.bs.clear()}Site.dirty=true;for(const k of B.keys())dirtyK.add(k);objs.clear();occ.fill(0);Fauna.dirty=true;for(const q of d.b||[]){const t=BY[q[0]],x=(q[1]|0)+D,z=(q[2]|0)+D,r=q[3]&3;if(t&&cells(t,x,z,r,(X,Z)=>inb(X,Z)&&!occ[ix(X,Z)]))add(t,x,z,r,q[4]|0,(+q[5]||0)*1000,+q[6]||0)}
+  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Traf.restore(d.c||[]);Air.restore(d.a,d.v!=2||!d.a);seaFit();
+  // бұрын салынған ирек, қабаттасқан жолдар бір рет түзуленеді
+  load.tidy=0;if(!d.y&&d.o)load.tidy=Roads.tidy()}
 // көпір қоршауы
 const brG=(()=>{const b=new Geo();b.box(0,0,.47,1,.05,.06,0xe8e4da);b.box(0,.2,.47,1,.035,.05,0xffffff);for(let i=0;i<4;i++)b.box(-.375+i*.25,.03,.47,.035,.18,.035,0xffffff);return b.build()})();let brM=null;
 // шамдардың жерге түсетін жарығы
@@ -175,7 +178,7 @@ const bez=(a,din,dout,l,t)=>{const c=[a.x+.5-HF,a.z+.5-HF],rx=d=>-DZ[d]*l,rz=d=>
   const m=din==dout?[(p[0]+q[0])/2,(p[1]+q[1])/2]:(din+2)%4==dout?[c[0]+DX[din]*.6,c[1]+DZ[din]*.6]:[c[0]+rx(din)+rx(dout),c[1]+rz(din)+rz(dout)],u=1-t;
   return[u*u*p[0]+2*u*t*m[0]+t*t*q[0],u*u*p[1]+2*u*t*m[1]+t*t*q[1],Math.atan2(u*(m[0]-p[0])+t*(q[0]-m[0]),u*(m[1]-p[1])+t*(q[1]-m[1]))]};
 const pickDir=(f,x,z,din,str)=>{const o=[];for(const d of[din,(din+1)%4,(din+3)%4])if(f(x+DX[d],z+DZ[d]))o.push(d);if(!o.length)return f(x+DX[(din+2)%4],z+DZ[(din+2)%4])?(din+2)%4:-1;return o[0]==din&&Math.random()<str?din:o[Math.random()*o.length|0]};
-function scanRoads(){roadsD=false;const br=[];for(let i=0;i<N0*N0;i++){const x=i%N0,z=i/N0|0;if(G0[i]==1&&O0[i])for(let d=0;d<4;d++){const X=x+DX[d],Z=z+DZ[d];if(!(inb(X,Z)&&O0[ix(X,Z)]))br.push([x,z,d])}}
+function scanRoads(){roadsD=false;const br=[];for(let i=0;i<N0*N0;i++){const x=i%N0,z=i/N0|0;if(G0[i]==1&&O0[i]&&!UPB.has(i))for(let d=0;d<4;d++){const X=x+DX[d],Z=z+DZ[d];if(!(inb(X,Z)&&O0[ix(X,Z)]))br.push([x,z,d])}}
   if(br.length){brM=inst(brM,brG,br.length);br.forEach(([x,z,d],i)=>{M4.makeRotationY([Math.PI,Math.PI/2,0,-Math.PI/2][d]).setPosition(x+.5-HF,0,z+.5-HF);brM.setMatrixAt(i,M4)});brM.instanceMatrix.needsUpdate=true}if(brM)brM.count=br.length;rd.shadowMap.needsUpdate=true;}
 // теңіздегі кемелер мен әуедегілер
 const one=(f,s=1)=>{const m=new THREE.Mesh(gOf(f),MAT);m.scale.setScalar(s);sc.add(m);return m};
@@ -188,11 +191,11 @@ function weather(dt,T){rain.visible=env.weather=='janbyr';snow.visible=env.weath
 function setSeason(s){season=s;const q=SEAS[s];UN.uLeaf.value.set(...q.leaf);UN.uMix.value=q.mix;UN.uSnow.value=s=='qys'?1:0;UN.uAut.value=s=='kuz'?.62:0;markAll()}
 let baseF=30;function resize(){const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;baseF=cam.fov=w<h?48:38;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 const sunC={x:0,z:0};function sunFollow(){const x=Math.round(view.x/16)*16,z=Math.round(view.z/16)*16;if(x==sunC.x&&z==sunC.z)return;sunC.x=x;sunC.z=z;sun.position.set(x-34,44,z+28);sun.target.position.set(x,0,z);sun.target.updateMatrixWorld();rd.shadowMap.needsUpdate=true}
-function placeCam(dt){if(Air.camera(dt))return;if(cam.fov!=baseF){cam.fov=baseF;cam.updateProjectionMatrix()}const k=1-Math.exp(-dt*14);if(!follow||!follow.G)goal.y=0;for(const i in view)view[i]+=(goal[i]-view[i])*k;const c=Math.cos(view.pitch)*view.dist;cam.position.set(view.x+Math.sin(view.yaw)*c,view.y+Math.sin(view.pitch)*view.dist,view.z+Math.cos(view.yaw)*c);cam.position.y=Math.max(cam.position.y,terrH(cam.position.x,cam.position.z)+1.2);cam.lookAt(view.x,view.y+.4+view.dist*.05*Math.max(0,1-view.pitch),view.z);cam.updateMatrixWorld()}
+function placeCam(dt){if(Air.camera(dt)||Drive.camera(dt))return;if(cam.fov!=baseF){cam.fov=baseF;cam.updateProjectionMatrix()}const k=1-Math.exp(-dt*14);if(!follow||!follow.G)goal.y=0;for(const i in view)view[i]+=(goal[i]-view[i])*k;const c=Math.cos(view.pitch)*view.dist;cam.position.set(view.x+Math.sin(view.yaw)*c,view.y+Math.sin(view.pitch)*view.dist,view.z+Math.cos(view.yaw)*c);cam.position.y=Math.max(cam.position.y,terrH(cam.position.x,cam.position.z)+1.2);cam.lookAt(view.x,view.y+.4+view.dist*.05*Math.max(0,1-view.pitch),view.z);cam.updateMatrixWorld()}
 const ray=new THREE.Raycaster(),gp=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function ground(px,py){ray.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},cam);return ray.ray.intersectPlane(gp,new THREE.Vector3())}
 const bx=new THREE.Box3();
-function pickObj(px,py){ground(px,py);let best=null,bd=1e9;for(const o of objs.values()){const q=batch(o.k).geo.boundingBox,[w,d]=dims(o.t,o.r),s=.08;bx.min.set(o.x-HF+s,0,o.z-HF+s);bx.max.set(o.x-HF+w-s,Math.max(q.max.y*.9,.1),o.z-HF+d-s);const p=ray.ray.intersectBox(bx,V3);if(p){const D=p.distanceTo(cam.position);if(D<bd){bd=D;best=o}}}return best}
+function pickObj(px,py){ground(px,py);let best=null,bd=1e9;for(const o of objs.values()){const q=batch(o.k).geo.boundingBox,[w,d]=dims(o.t,o.r),s=.08,f=o.t.live&&!o.e&&Fauna.of(o);if(f){bx.min.set(f.x-.32,0,f.z-.32);bx.max.set(f.x+.32,Math.max(q.max.y*.95,.25),f.z+.32);const p=ray.ray.intersectBox(bx,V3);if(p){const D=p.distanceTo(cam.position);if(D<bd){bd=D;best=o}}continue}bx.min.set(o.x-HF+s,0,o.z-HF+s);bx.max.set(o.x-HF+w-s,Math.max(q.max.y*.9,.1),o.z-HF+d-s);const p=ray.ray.intersectBox(bx,V3);if(p){const D=p.distanceTo(cam.position);if(D<bd){bd=D;best=o}}}return best}
 // экраннан тыс нысандарды салмау
 const frU=new THREE.Frustum(),frM=new THREE.Matrix4(),spH=new THREE.Sphere();let cullK='';
 function cull(){const all=rd.shadowMap.needsUpdate,k=all?'':cam.matrixWorld.elements.map(v=>v.toFixed(3)).join()+cam.aspect;if(!all&&k==cullK)return;cullK=k;if(!all)frU.setFromProjectionMatrix(frM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
@@ -214,4 +217,4 @@ function frame(ms){requestAnimationFrame(frame);tune(ms-last);const dt=Math.min(
   const q=TIMES[env.time],k=1-Math.exp(-dt*1.6),dk=env.weather=='ashyq'?1:.8;cur.s.lerp(tmpC.set(q.s),k);cur.h.lerp(tmpC.set(q.h),k);cur.g.lerp(tmpC.set(q.g),k);cur.w.lerp(tmpC.set(q.w),k);cur.z.lerp(tmpC.set(q.z),k);const gl=env.weather=='ashyq'?0:1;gloom+=(gl-gloom)*k;UN.uHor.value.copy(cur.w).lerp(tmpC.set(0x9aa4ad).multiplyScalar(1-cur.n*.8),gloom*.6);UN.uZen.value.copy(cur.z).lerp(tmpC.set(0x7f8a96).multiplyScalar(1-cur.n*.85),gloom*.7);UN.uDay.value=(1-cur.n*.96)*(1-gloom*.6);skyM.uniforms.T.value=T;skyM.uniforms.C.value=gloom;sc.fog.color.copy(UN.uHor.value);const cd=cam.position.distanceTo(V3.set(view.x,0,view.z));sc.fog.near=70+cd*1.1;sc.fog.far=560+cd*1.6;cur.si+=(q.si*dk-cur.si)*k;cur.hi+=(q.hi-cur.hi)*k;cur.n+=(q.n-cur.n)*k;
   sun.color.copy(cur.s);sun.intensity=cur.si;hemi.color.copy(cur.h);hemi.groundColor.copy(cur.g);hemi.intensity=cur.hi;UN.uNight.value=cur.n;glMat.opacity=cur.n*.75;if(glM)glM.visible=cur.n>.05&&glM.count>0;
   for(const b of B.values())if(b.an.length&&b.set.size&&b.mats)for(const a of b.an){if(!a.mesh)continue;const s=a.a,g=s.osc?Math.sin(T*s.s*2)*s.osc:T*s.s;Eu.set(s.ax=='x'?g:0,s.ax=='y'?g:0,s.ax=='z'?g:0);M5.makeRotationFromEuler(Eu).setPosition(...s.p);for(let i=0;i<b.mats.length;i++)a.mesh.setMatrixAt(i,M4.multiplyMatrices(b.mats[i],M5));a.mesh.instanceMatrix.needsUpdate=true}
-  Traf.step(dt);Air.step(dt,T);Site.step(dt,T);sky(T);particles(dt,T);weather(dt,T);placeCam(dt);sunFollow();onFrame(dt,T);cull();rd.render(sc,cam)}
+  Drive.step(dt);Traf.step(dt);Air.step(dt,T);Fauna.step(dt,T);Sound.step(dt);Site.step(dt,T);sky(T);particles(dt,T);weather(dt,T);placeCam(dt);sunFollow();onFrame(dt,T);cull();rd.render(sc,cam)}

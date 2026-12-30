@@ -66,3 +66,14 @@ body.fly #top,body.fly #day,body.fly #tr,body.fly #side,body.fly #dock,body.fly 
 @media(max-width:560px){#tr .ib{width:41px}#tr{gap:5px}#mi h2{font-size:21px}}
 @media(max-width:620px){#mi{max-height:35vh;bottom:10px;padding:11px 14px 14px}#mi h2{font-size:20px}#mi p{font-size:14px}.rl{gap:7px;margin-top:8px}.rl button{font-size:14px;min-height:42px;padding:6px 13px}}
 #pm{position:absolute;right:70px;top:12px;width:48px;height:48px;border-radius:15px;background:rgba(24,36,44,.78);color:#fff;display:grid;place-items:center;margin-top:env(safe-area-inset-top)}#pm[hidden]{display:none}#pn{max-width:calc(100vw - 150px)}body.mapon #pilot{display:none}
+
+/* көлік айдау */
+#cab{position:absolute;inset:0;pointer-events:none!important;overflow:hidden}#cab svg{position:absolute;stroke:none;max-width:none}#cab .fr{inset:0;width:100%;height:100%}
+#cab .wh{width:min(44vh,62vw);height:min(44vh,62vw);left:50%;bottom:calc(min(44vh,62vw)*-.42);transform:translateX(-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}#cab .ga{width:min(20vh,30vw);height:auto;left:50%;bottom:min(15vh,24vw);transform:translateX(-50%)}
+#pilot>#stick,#pilot>#thr,#pilot>button,#pn{z-index:1}
+#pv{position:absolute;left:50%;top:12px;transform:translateX(-50%);height:48px;padding:0 16px;border-radius:15px;background:rgba(24,36,44,.78);color:#fff;display:flex;gap:8px;align-items:center;font-size:15px;margin-top:env(safe-area-inset-top)}
+#ph{position:absolute;right:70px;top:12px;width:48px;height:48px;border-radius:15px;background:rgba(24,36,44,.78);color:#fff;display:grid;place-items:center;margin-top:env(safe-area-inset-top)}#ph:active{background:var(--go)}
+#go{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);height:min(52vh,430px);border-radius:24px 24px 0 0;z-index:9;display:flex;flex-direction:column;overflow:hidden}.gh{display:flex;background:var(--tq);color:#fff;align-items:center;padding-left:18px;font-size:18px;min-height:52px;flex:none}.gh b{flex:1;font-weight:900}.gh .x{height:52px}
+#gol{flex:1;overflow-y:auto;padding:12px 14px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px;align-content:start;overscroll-behavior:contain}
+@media(max-width:700px){#pv{top:74px;left:12px;transform:none}#pn{max-width:calc(100vw - 145px)}}
+@media(max-width:560px){#dock{gap:5px}#dock button{min-width:0;padding-inline:8px;font-size:12px}#dock .main{padding-inline:10px;font-size:14px}#dock svg{width:25px;height:25px}}
