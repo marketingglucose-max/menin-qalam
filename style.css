@@ -113,3 +113,9 @@ body.menu #run,body.menu #jmp,body.menu #say{display:none!important}
 @media(max-height:480px){#wl{top:66px}}
 @media(prefers-reduced-motion:reduce){#wl.hid svg.on{animation:none;fill:#d8a83a}}
 @media(max-width:700px) and (orientation:portrait){.fly #say{bottom:auto;top:max(38%,300px)}}
+
+/* ---------- турбо ---------- */
+#nb{position:absolute;right:96px;bottom:34px;height:52px;min-width:96px;padding:0 14px 6px;border-radius:16px;background:rgba(24,36,44,.78);color:#fff;font-size:15px;font-weight:800;overflow:hidden;touch-action:none;margin-bottom:env(safe-area-inset-bottom);z-index:1}#nb[hidden]{display:none}#nb i{position:absolute;left:0;bottom:0;height:6px;background:#58b8ff;width:100%}#nb:active{background:#2b6ea8}
+@media(pointer:fine){#nb{left:50%;right:auto;transform:translateX(-50%);bottom:22px;height:40px;pointer-events:none!important}#nb span::after{content:' · Shift';opacity:.7}}
+@media(max-height:480px){#nb{bottom:12px;right:190px}}
+body.foot #nb,body.menu #nb{display:none}

@@ -1,6 +1,6 @@
 'use strict';
 // Қаланы үлкейту: бұрынғы қалаға тимей, айналасына екі айналма жол, орамдар мен үйлер қосады
-function growCity(seed=71){
+function growCity(seed=71,mega=0){
   let k0=NC,k1=-1,j0=NC,j1=-1;land.forEach((v,k)=>{if(v){k0=Math.min(k0,k%NC);k1=Math.max(k1,k%NC);j0=Math.min(j0,k/NC|0);j1=Math.max(j1,k/NC|0)}});if(k0<1||j0<1||k1>NC-2||j1>NC-2)return 0;
   let s=seed;const R=()=>{s=(s*16807)%2147483647;return s/2147483647},pk=a=>a[Math.floor(R()*a.length)],sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const L=[];for(let j=j0-1;j<=j1+1;j++)for(let k=k0-1;k<=k1+1;k++)if(!land[j*NC+k])L.push(j*NC+k);
@@ -54,6 +54,6 @@ function growCity(seed=71){
   for(let z=Z0+1;z<Z1-8;)z+=fill(X1-9,z)?9:1;for(let z=Z0+1;z<Z1-8;)z+=fill(X0+1,z)?9:1;
   // сыртқы жолдың бойындағы үйлер
   const strip=(n,at,r)=>{for(let i=2;i<n-3;i+=3){const[x,z]=at(i);if(R()<.16){put(pk(TR),x,z);continue}const id=nx(HL,1,0)[0];put(id,x,z,r,col(BY[id]));const[a,b]=r%2?[x,z+2]:[x+2,z];put(pk(TR),a,b);if(R()<.5)put(pk(FL),r%2?x+1:a,r%2?b:z+1)}},nX=ox1-ox0,nZ=oz1-oz0;
-  strip(nX,i=>[ox0+i,oz0-2],0);strip(nX,i=>[ox0+i,oz1+1],2);strip(nZ,i=>[ox0-2,oz0+i],1);strip(nZ,i=>[ox1+1,oz0+i],3);
+  if(mega)megaCity({R,pk,sh,put,col,pave,side,deco,nx,HL,SL,KL,K,TR,FL,LX:[ox0,...IX,ox1],LZ:[oz0,...IZ,oz1]});else{strip(nX,i=>[ox0+i,oz0-2],0);strip(nX,i=>[ox0+i,oz1+1],2);strip(nZ,i=>[ox0-2,oz0+i],1);strip(nZ,i=>[ox1+1,oz0+i],3)}
   for(let x=X0-2;x<X1+2;x+=3)for(const z of[Z0-1,Z1])if(R()<.6)put(pk(TR),x,z);for(let z=Z0-2;z<Z1+2;z+=3)for(const x of[X0-1,X1])if(R()<.6)put(pk(TR),x,z);
-  addDecks(4);lotRoads();lotsOk=1;grown++;for(const k of B.keys())dirtyK.add(k);markAll();seaFit();roadsD=true;emit=null;Park.dirty=true;return L.length}
+  addDecks(mega?14:4,mega?5:2);lotRoads();lotsOk=1;grown++;for(const k of B.keys())dirtyK.add(k);markAll();seaFit();roadsD=true;emit=null;Park.dirty=true;return L.length}

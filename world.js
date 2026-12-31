@@ -64,7 +64,9 @@ const MAT=mkMat(UN),BMAT=mkMat(UN,{},{BUILD:1});
 const sun=new THREE.DirectionalLight(0xffffff,1),hemi=new THREE.HemisphereLight(0xffffff,0xffffff,1);sc.add(sun,sun.target,hemi);
 sun.position.set(-34,44,28);sun.castShadow=true;{const c=sun.shadow.camera,s=MOB?2048:4096;c.left=c.bottom=-48;c.right=c.top=48;c.near=1;c.far=130;sun.shadow.mapSize.set(s,s);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03}
 const TIMES={tan:{s:0xffc79a,si:.8,h:0xd9d3dc,g:0x8c8478,hi:.5,n:.2,z:0x7f9fc0,w:0xf0cdb0},kun:{s:0xfff0da,si:.86,h:0xc9dcf0,g:0x948c72,hi:.55,n:0,z:0x4a84c4,w:0xcbdde8},kesh:{s:0xff9a5c,si:.72,h:0xc7a9b4,g:0x6a5a5c,hi:.46,n:.65,z:0x4d5a8a,w:0xe8a077},tun:{s:0x8fa8e0,si:.24,h:0x55689c,g:0x262c48,hi:.46,n:1,z:0x070d20,w:0x1c2844}};
-const env={time:'kun',weather:'ashyq',traffic:1,sound:true,vol:.5,auto:false},cur={s:new THREE.Color(0xfff1d6),h:new THREE.Color(0xe4f1ff),g:new THREE.Color(0x948c72),w:new THREE.Color(0xcbdde8),z:new THREE.Color(0x4a84c4),si:.86,hi:.55,n:0};
+// көлік жылдамдығы: баптаудағы «Жай, Қалыпты, Жылдам»
+const SPD=()=>[1,1.38,1.75][env.spd]||1.38;
+const env={spd:1,time:'kun',weather:'ashyq',traffic:1,sound:true,vol:.5,auto:false},cur={s:new THREE.Color(0xfff1d6),h:new THREE.Color(0xe4f1ff),g:new THREE.Color(0x948c72),w:new THREE.Color(0xcbdde8),z:new THREE.Color(0x4a84c4),si:.86,hi:.55,n:0};
 const tmpC=new THREE.Color();
 // ---------- Аспан, дала және таулар ----------
 sc.fog=new THREE.Fog(0xcbdde8,120,620);
@@ -72,30 +74,27 @@ const skyM=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthT
   fragmentShader:'varying vec3 d;uniform vec3 H,Z,S;uniform float N,D,T,C;'+FNOISE+'float fb(vec3 p){return ns(p)*.5+ns(p*2.1)*.27+ns(p*4.3)*.14+ns(p*8.7)*.07;}void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(H,Z,pow(clamp(y*1.5,0.,1.),.62));float s=max(dot(v,S),0.);c+=D*(pow(s,900.)*1.5+pow(s,9.)*.13)*vec3(1.,.9,.74);if(y>.01){vec2 q=v.xz/(y+.16);float f=fb(vec3(q*1.5+T*.006,T*.008)),k=smoothstep(.5-C*.22,.8-C*.18,f)*smoothstep(.01,.16,y);c=mix(c,mix(vec3(.12,.14,.2),mix(vec3(1.),vec3(.66,.7,.76),smoothstep(.55,.95,f)+C*.5),D)*mix(vec3(1.),H*1.1,.35),k*.88);float st=h3(floor(v*190.));c+=N*step(.9975,st)*(1.-k)*smoothstep(.05,.3,y)*.9;}gl_FragColor=vec4(c,1.);}'});
 const skyO=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),skyM);skyO.frustumCulled=false;skyO.renderOrder=-10;sc.add(skyO);
 // әр қаланың айналасы: mt — таудың биіктігі, dry — құрғақтық, sea — теңіз жағы
-let TERR={mt:1,dry:.35,sea:0,sx:-84},terM=null,forM=null;
+let TERR={mt:1,dry:.35,sea:0,sx:-HF-4},terM=null;
 const n2=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(hsh(i,j)*(1-u)+hsh(i+1,j)*u)*(1-v)+(hsh(i,j+1)*(1-u)+hsh(i+1,j+1)*u)*v},smt=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
-function terrH(x,z){const e=Math.max(Math.abs(x),Math.abs(z)),out=smt(84,104,e);let h=out*(n2(x*.03,z*.03)-.3)*2.2;if(TERR.sea&&x<TERR.sx)return-.7;
-  if(TERR.mt){const d=-z+Math.abs(x)*.06,k=smt(92,285,d),r=(a,b,c)=>1-Math.abs(n2(x*a+b,z*a+c)*2-1);if(k>0){const R=r(.0105,3,9)*.55+r(.024,7,1)*.27+r(.055,2,5)*.12+n2(x*.13,z*.13)*.06;h+=TERR.mt*(k*70*Math.pow(R,1.6)+smt(88,130,d)*7*n2(x*.045+4,z*.045))}}return h}
+function terrH(x,z){const e=Math.max(Math.abs(x),Math.abs(z)),out=smt(HF+4,HF+26,e);if(TERR.sea&&x<TERR.sx)return-.7;return out*(n2(x*.03,z*.03)-.3)*2.2+(TERR.mt&&z<Mount.Z0?TERR.mt*Mount.at(x,z):0)}
 // теңіз қаланың батыс жағалауына тұтас жалғасуы үшін жағалау сызығын картадан табады
 // қала шетіне жеткен өзен далада да жалғасады: солтүстікте тауға, оңтүстікте көкжиекке дейін
 let rivM=null;function rivFit(){if(rivM){sc.remove(rivM);rivM.geometry.dispose();rivM=null}const P=[],C=[],F=[],I=[],q=new THREE.Color();
-  for(const D of[-1,1])for(let x=0,w=0;x<=N0;x++){let e=-1;if(x<N0){let z=D<0?0:N0-1;while(z>=0&&z<N0&&!inb(x,z))z-=D;if(z>=0&&z<N0&&G0[ix(x,z)]==1)e=z}if(e>=0){w++;rivFit.z=e;continue}if(w>1&&w<9){const X=x-w/2-HF,Z0=(D<0?rivFit.z:rivFit.z+1)-HF,H=w/2;let n=0;for(let k=0;k<90;k++){const z=Z0+D*k*2.2,t=Math.min(1,k/8),c=X+t*(Math.sin(k*.21+X)*3.2+Math.sin(k*.09)*4);let h=-9;for(const a of[-3,0,3])for(const b of[-3,0,3])h=Math.max(h,terrH(c+a,z+b));if(h>7||Math.abs(z)>230)break;const y=k<2?-.045:Math.max(0,h)*1+(Math.abs(z)>82||Math.abs(c)>82?.12:-.04);for(const[o,col]of[[-H-.55,0xd2bd8e],[-H+.05,0xd2bd8e],[-H+.05,0x3a7490],[H-.05,0x3a7490],[H-.05,0xd2bd8e],[H+.55,0xd2bd8e]]){P.push(c+o,y,z);q.set(col);C.push(q.r,q.g,q.b);F.push(.3)}if(k){const b=P.length/3-6,a=b-6;for(const i of[0,2,4])D>0?I.push(a+i,b+i,a+i+1,a+i+1,b+i,b+i+1):I.push(a+i,a+i+1,b+i,a+i+1,b+i+1,b+i)}n++}}w=0}
+  for(const D of[-1,1])for(let x=0,w=0;x<=N0;x++){let e=-1;if(x<N0){let z=D<0?0:N0-1;while(z>=0&&z<N0&&!inb(x,z))z-=D;if(z>=0&&z<N0&&G0[ix(x,z)]==1)e=z}if(e>=0){w++;rivFit.z=e;continue}if(w>1&&w<9){const X=x-w/2-HF,Z0=(D<0?rivFit.z:rivFit.z+1)-HF,H=w/2;let n=0;for(let k=0;k<90;k++){const z=Z0+D*k*2.2,t=Math.min(1,k/8),c=X+t*(Math.sin(k*.21+X)*3.2+Math.sin(k*.09)*4);let h=-9;for(const a of[-3,0,3])for(const b of[-3,0,3])h=Math.max(h,terrH(c+a,z+b));if(h>7||Math.abs(z)>HF+150)break;const y=k<2?-.045:Math.max(0,h)*1+(Math.abs(z)>HF+2||Math.abs(c)>HF+2?.12:-.04);for(const[o,col]of[[-H-.55,0xd2bd8e],[-H+.05,0xd2bd8e],[-H+.05,0x3a7490],[H-.05,0x3a7490],[H-.05,0xd2bd8e],[H+.55,0xd2bd8e]]){P.push(c+o,y,z);q.set(col);C.push(q.r,q.g,q.b);F.push(.3)}if(k){const b=P.length/3-6,a=b-6;for(const i of[0,2,4])D>0?I.push(a+i,b+i,a+i+1,a+i+1,b+i,b+i+1):I.push(a+i,a+i+1,b+i,a+i+1,b+i+1,b+i)}n++}}w=0}
   if(!I.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((v,i)=>i%3==1?1:0),3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('fx',new THREE.Float32BufferAttribute(F,1));g.setIndex(I);rivM=new THREE.Mesh(g,MAT);rivM.receiveShadow=true;rivM.frustumCulled=false;sc.add(rivM)}
-function seaFit(){beM.visible=!TERR.sea;rivFit();if(!TERR.sea)return;let n=0,s=0;for(let z=0;z<N0;z++){let x=0;while(x<N0&&!inb(x,z))x++;if(x==N0)continue;let k=x;while(k<N0&&inb(k,z)&&G0[ix(k,z)]==1)k++;if(k>x){n++;s+=k}}const v=n>12?s/n-HF-.6:-84;if(Math.abs(v-TERR.sx)>.3)setTerrain({...TERR,sx:v})}
-function setTerrain(o){TERR={mt:0,dry:.4,sea:0,sx:-84,...o};if(terM){sc.remove(terM);terM.geometry.dispose()}if(forM){sc.remove(forM);forM.dispose();forM=null}
+function seaFit(){beM.visible=!TERR.sea;rivFit();if(!TERR.sea)return;let n=0,s=0;for(let z=0;z<N0;z++){let x=0;while(x<N0&&!inb(x,z))x++;if(x==N0)continue;let k=x;while(k<N0&&inb(k,z)&&G0[ix(k,z)]==1)k++;if(k>x){n++;s+=k}}const v=n>12?s/n-HF-.6:-HF-4;if(Math.abs(v-TERR.sx)>.3)setTerrain({...TERR,sx:v})}
+function setTerrain(o){TERR={mt:0,dry:.4,sea:0,sx:-HF-4,...o};if(terM){sc.remove(terM);terM.geometry.dispose()}
   const n=MOB?120:170,S=[];for(let i=0;i<=n;i++){const t=i/n*2-1;S.push(Math.sign(t)*(Math.abs(t)*250+Math.pow(Math.abs(t),3)*330))}const P=[],C=[],F=[],I=[],c=new THREE.Color(),q=new THREE.Color();
-  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=S[i],z=S[j],h=terrH(x,z),e=Math.max(Math.abs(x),Math.abs(z)),sl=Math.hypot(terrH(x+3,z)-h,terrH(x,z+3)-h)/3;P.push(x,h-.14-(e<86?.05:0),z);
-    c.set(0x86a052).lerp(q.set(0xbda97a),Math.min(1,Math.max((TERR.dry-.45)*1.45,TERR.dry*(.55+n2(x*.02,z*.02))*smt(80,170,e))));
-    const fx=Math.floor((x+z*.12)/17),fz=Math.floor((z-x*.12)/11);if(e>98&&h<4&&hsh(fx,fz,4)>.45&&TERR.dry<.7)c.lerp(q.set([0xc2aa62,0x71904a,0x9aa256,0x8a7352][Math.floor(hsh(fx,fz)*4)]),.62);
-    if(h>5&&TERR.mt){const s=n2(x*.07,z*.07)*9;c.lerp(q.set(0x66824a),smt(4,9,h));c.lerp(q.set(0x35503a),smt(7,12,h+s-4)*(1-smt(19,25,h+s-4))*.85);c.lerp(q.set(0x7f8a5c),smt(21,26,h+s-4));c.lerp(q.set(0x77736c),Math.max(smt(26,31,h+s-4),smt(.75,1.25,sl)*smt(13,20,h)));c.lerp(q.set(0xf3f6f9),smt(31,37,h+s*1.3-5)*(1-smt(1.5,2.3,sl)*.75))}
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=S[i],z=S[j],h=terrH(x,z),e=Math.max(Math.abs(x),Math.abs(z)),sl=Math.hypot(terrH(x+3,z)-h,terrH(x,z+3)-h)/3;P.push(x,h-.14-(e<HF+6?.05:0)-(TERR.mt&&z<Mount.Z0-9?6+h*.3:0),z);
+    c.set(0x86a052).lerp(q.set(0xbda97a),Math.min(1,Math.max((TERR.dry-.45)*1.45,TERR.dry*(.55+n2(x*.02,z*.02))*smt(HF,HF+90,e))));
+    const fx=Math.floor((x+z*.12)/17),fz=Math.floor((z-x*.12)/11);if(e>HF+18&&h<4&&hsh(fx,fz,4)>.45&&TERR.dry<.7)c.lerp(q.set([0xc2aa62,0x71904a,0x9aa256,0x8a7352][Math.floor(hsh(fx,fz)*4)]),.62);
     if(TERR.sea&&x<TERR.sx)c.set(0x3f7489).lerp(q.set(0x9cb8a8),smt(TERR.sx-7,TERR.sx-1,x)*.6);else if(TERR.sea&&x<TERR.sx+5)c.set(0xd8c394);C.push(c.r,c.g,c.b);F.push(.3)}
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1;I.push(a,d,b,b,d,d+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('fx',new THREE.Float32BufferAttribute(F,1));g.setIndex(I);g.computeVertexNormals();terM=new THREE.Mesh(g,MAT);terM.receiveShadow=true;terM.frustumCulled=false;sc.add(terM);
-  // тау беткейіндегі шырша орманы, жазықтағы ағаш шоқтары
-  const b=new Geo();b.cone(0,0,0,.42,1.05,0x2f4a35,6);b.cone(0,.55,0,.32,.95,0x3a5840,6);b.cone(0,1.1,0,.2,.8,0x456548,5);const T=[],N=MOB?900:2200;for(let i=0;i<N*5&&T.length<N;i++){const f=TERR.mt&&i%6,x=(hsh(i,21)-.5)*(f?460:360),z=f?-92-hsh(i,22)*170:(hsh(i,22)-.5)*360,e=Math.max(Math.abs(x),Math.abs(z));if(e<90||TERR.sea&&x<TERR.sx+6||hsh(i,24)<(TERR.dry-.5)*1.9)continue;const h=terrH(x,z);if(f?(h<4||h>23||n2(x*.05,z*.05)<.42):(n2(x*.045,z*.045)<.68||h>3))continue;T.push([x,h-.2,z,f?1.3+hsh(i,23)*1.5:.9+hsh(i,23)])}
-  if(T.length){forM=new THREE.InstancedMesh(b.build(),MAT,T.length);forM.frustumCulled=false;T.forEach((t,i)=>forM.setMatrixAt(i,new THREE.Matrix4().makeScale(t[3],t[3]*1.15,t[3]).setPosition(t[0],t[1],t[2])));sc.add(forM)}rd.shadowMap.needsUpdate=true}
+  // таулар мен орман — mount.js
+  Mount.set(TERR);rd.shadowMap.needsUpdate=true}
 // ---------- Күй ----------
 const G0=new Uint8Array(N0*N0),O0=new Uint8Array(N0*N0),occ=new Int32Array(N0*N0),objs=new Map();let nid=1;
-const land=new Uint8Array(NC*NC),LAND0=[];for(let z=3;z<7;z++)for(let x=3;x<7;x++)LAND0.push(z*NC+x);
+const land=new Uint8Array(NC*NC),LAND0=[];for(let z=NC/2-2;z<NC/2+2;z++)for(let x=NC/2-2;x<NC/2+2;x++)LAND0.push(z*NC+x);
 const ix=(x,z)=>z*N0+x,inb=(x,z)=>x>=0&&z>=0&&x<N0&&z<N0&&land[(z>>4)*NC+(x>>4)]>0;
 let UPB=new Set();const WM={g:(x,z)=>G0[ix(x,z)],o:(x,z)=>UPB.has(ix(x,z))?0:O0[ix(x,z)],in:inb};// UPB — кеме өтуі үшін көтерілген көпір
 const dirtyC=new Set(),dirtyK=new Set();let roadsD=true;
@@ -106,12 +105,16 @@ const beG=new THREE.PlaneGeometry(CH+.7,CH+.7).rotateX(-Math.PI/2),beM=new THREE
 const ccx=k=>(k%NC)*CH+CH/2-HF,ccz=k=>(k/NC|0)*CH+CH/2-HF;let landExt=32,landB=[-32,32,-32,32];
 const ln=k=>[[k%NC>0,-1],[k%NC<NC-1,1],[k>=NC,-NC],[k<NC*(NC-1),NC]].filter(q=>q[0]).map(q=>k+q[1]);
 const landEdge=()=>{const s=new Set();land.forEach((v,k)=>{if(v)for(const n of ln(k))if(!land[n])s.add(n)});return[...s]};
-const chunks=[];
+const chunks=[],PX=MOB?[768,384,192]:[1024,512,256];
+function chunkCv(px){const c=document.createElement('canvas');c.width=c.height=px;const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(8,rd.capabilities.getMaxAnisotropy());return{cv:c,c:c.getContext('2d'),t,px}}
+// көз түскен жердің топырағы анық, алыстағысы ықшам: жаңа суреті дайын болғанда ғана ауысады
+let lodT=0;function chunkLod(dt){let job=null;for(const q of chunks)if(q&&q.nx){job=q;break}
+  if(!job&&(lodT-=dt)<0){lodT=.12;const r0=14+view.dist*.42,r1=34+view.dist*.9;let bd=1e9;chunks.forEach((q,k)=>{if(!q)return;const d=Math.max(0,Math.hypot(ccx(k)-view.x,ccz(k)-view.z)-8),w=d<r0?0:d<r1?1:2,c=PX.indexOf(q.px);if(w==c||w>c&&d<(w==1?r0:r1)*1.35)return;const p=w<c?d:900+d;if(p<bd){bd=p;job=q;job.w=w;job.k=k}});if(job){job.nx=chunkCv(PX[job.w]);job.nx.n=0}}
+  if(!job)return;const n=job.nx,X=(job.k%NC)*CH,Z=(job.k/NC|0)*CH,s=n.px/(CS*CH);for(let i=0;i<(MOB?14:24)&&n.n<256;i++,n.n++){const x=X+(n.n&15),z=Z+(n.n>>4);n.c.setTransform(s,0,0,s,(x&15)*CS*s,(z&15)*CS*s);paintCell(n.c,WM,x,z)}
+  if(n.n>=256){const o={cv:job.cv,t:job.t};Object.assign(job,{cv:n.cv,c:n.c,t:n.t,px:n.px,nx:null});if(!(job.hi&&job.hi.on)){job.m.material.map=job.t}o.t.dispose();o.cv.width=o.cv.height=1}}
 function setLand(L){const w=new Set(L);let n=0;for(let k=0;k<land.length;k++)land[k]=w.has(k)?1:0;
-  const px=w.size<=(MOB?16:36)?1024:w.size<=(MOB?36:64)?768:512;
-  for(let k=0;k<land.length;k++){let q=chunks[k];if(!land[k]){if(q){sc.remove(q.m);q.t.dispose();q.m.material.dispose();q.cv.width=q.cv.height=1;chunks[k]=null}continue}
-    if(q&&q.px==px)continue;if(q){sc.remove(q.m);q.t.dispose();q.m.material.dispose();q.cv.width=q.cv.height=1}
-    const c=document.createElement('canvas');c.width=c.height=px;const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(8,rd.capabilities.getMaxAnisotropy());const m=new THREE.Mesh(chG,GMAT(t));m.position.set(ccx(k),0,ccz(k));m.receiveShadow=true;sc.add(m);chunks[k]={cv:c,c:c.getContext('2d'),t,m,px};
+  for(let k=0;k<land.length;k++){let q=chunks[k];if(!land[k]){if(q){sc.remove(q.m);q.t.dispose();q.m.material.dispose();q.cv.width=q.cv.height=1;if(q.nx){q.nx.t.dispose();q.nx.cv.width=1}chunks[k]=null}continue}
+    if(q)continue;q=chunks[k]=chunkCv(PX[2]);q.m=new THREE.Mesh(chG,GMAT(q.t));q.m.position.set(ccx(k),0,ccz(k));q.m.receiveShadow=true;sc.add(q.m);
     const X=(k%NC)*CH,Z=(k/NC|0)*CH;for(let z=Z;z<Z+CH;z++)for(let x=X;x<X+CH;x++)dirtyC.add(ix(x,z))}
   landB=[1e9,-1e9,1e9,-1e9];
   land.forEach((v,k)=>{if(!v)return;const a=ccx(k),b=ccz(k);landB=[Math.min(landB[0],a-8),Math.max(landB[1],a+8),Math.min(landB[2],b-8),Math.max(landB[3],b+8)];beM.setMatrixAt(n++,M4.makeTranslation(a,-.035,b))});beM.count=n;beM.instanceMatrix.needsUpdate=true;
@@ -122,7 +125,10 @@ let edgeD=true;const edges=[],edT=(()=>{const c=document.createElement('canvas')
 function showEdges(on){if(on&&edgeD){edgeD=false;edges.splice(0).forEach(m=>sc.remove(m));for(const k of landEdge()){const m=new THREE.Mesh(edG,edM);m.position.set(ccx(k),.06,ccz(k));m.k=k;sc.add(m);edges.push(m)}}for(const m of edges)m.visible=on}
 const mark=(x,z,r=2)=>{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(inb(x+a,z+b))dirtyC.add(ix(x+a,z+b))};
 const markAll=()=>{land.forEach((v,k)=>{if(v){const X=(k%NC)*CH,Z=(k/NC|0)*CH;for(let z=Z;z<Z+CH;z++)for(let x=X;x<X+CH;x++)dirtyC.add(ix(x,z))}})};
-function flushGround(max){const up=new Set();for(const i of dirtyC){if(max--<=0)break;dirtyC.delete(i);const x=i%N0,z=i/N0|0,k=(z>>4)*NC+(x>>4),q=chunks[k];if(!q)continue;const s=q.px/(CS*CH);q.c.setTransform(s,0,0,s,(x&15)*CS*s,(z&15)*CS*s);paintCell(q.c,WM,x,z);up.add(k)}up.forEach(k=>{chunks[k].t.needsUpdate=true})}
+let ready=0,dSort=0;function flushGround(ms){const up=new Set(),t0=performance.now();
+  // көп жер боялса, көзге жақын бөліктен басталады
+  if(dirtyC.size>2500){if(!dSort){dSort=1;const kd=chunks.map((q,k)=>Math.hypot(ccx(k)-view.x,ccz(k)-view.z)*1000+k),A=[...dirtyC].map(i=>[kd[((i/N0|0)>>4)*NC+((i%N0)>>4)],i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);dirtyC.clear();for(const q of A)dirtyC.add(q[1])}}else dSort=0;
+  let n8=0;for(const i of dirtyC){if(!(++n8&15)&&performance.now()-t0>ms)break;dirtyC.delete(i);const x=i%N0,z=i/N0|0,k=(z>>4)*NC+(x>>4),q=chunks[k];if(!q)continue;const s=q.px/(CS*CH);q.c.setTransform(s,0,0,s,(x&15)*CS*s,(z&15)*CS*s);paintCell(q.c,WM,x,z);if(q.nx&&q.nx.n>(z&15)*16+(x&15)){const e=q.nx.px/(CS*CH);q.nx.c.setTransform(e,0,0,e,(x&15)*CS*e,(z&15)*CS*e);paintCell(q.nx.c,WM,x,z)}up.add(k)}up.forEach(k=>{chunks[k].t.needsUpdate=true})}
 // ---------- Модель топтары ----------
 const B=new Map(),pal=(t,v)=>{const q=v&&PAL[v]||t.p||[W,RD,GO];return{w:q[0],r:q[1],a:q[2]}};
 function geoOf(t,v,m,na){const b=new Geo();b.na=na;t.fn(b,pal(t,v),m);return b.build()}
@@ -132,8 +138,12 @@ const M4=new THREE.Matrix4(),M5=new THREE.Matrix4(),Eu=new THREE.Euler(),V3=new 
 const dims=(t,r)=>r%2?[t.d,t.w]:[t.w,t.d];
 function matOf(o,m=new THREE.Matrix4()){const[w,d]=dims(o.t,o.r);let a=o.t.fence?0:o.r*Math.PI/2,s=1;if(o.t.rnd){const h=hsh(o.x,o.z,7);a+=(h-.5)*(o.t.cat=='tab'?6:.9);s=.86+hsh(o.x,o.z,8)*.28}m.makeRotationY(a);if(s!=1)m.scale(V3.set(s,s,s));m.setPosition(o.x+w/2-HF,o.t.on=='water'?-.0:0,o.z+d/2-HF);return m}
 function batch(k){let b=B.get(k);if(!b){const[id,v,m]=k.split('|'),t=BY[id];b={t,v:+v,geo:geoOf(t,+v,+m,!!t.herd),set:new Set(),bs:new Set(),bm:null,mesh:null,an:(t.anim||[]).map(a=>{const q=new Geo();a.f(q,pal(t,+v));return{a,geo:q.build(),mesh:null}})};B.set(k,b)}return b}
-function inst(old,geo,n,mat=MAT,sh=true){if(old&&old.cap>=n)return old;if(old){sc.remove(old);old.dispose()}const cap=Math.max(4,Math.ceil(n*1.5)),m=new THREE.InstancedMesh(geo,mat,cap);m.cap=cap;m.frustumCulled=false;m.castShadow=m.receiveShadow=sh;sc.add(m);return m}
-function rebuild(k){const b=B.get(k);if(!b)return;const n=b.set.size,t0=b.t;b.mesh=inst(b.mesh,b.geo,n);b.mesh.count=n;b.mats=[];let i=0;for(const o of b.set){const m=matOf(o);if(o.h||t0.live)m.scale(V3.set(0,0,0));b.mats.push(m);b.mesh.setMatrixAt(i++,m)}b.mesh.instanceMatrix.needsUpdate=true;for(const q of b.an){q.mesh=inst(q.mesh,q.geo,n,MAT,false);q.mesh.count=n}}
+// тек көлеңке түсіретін бейне: экранға салынбайды
+const SHM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide}),shOn=[];let sunR=48;
+function inst(old,geo,n,mat=MAT,sh=true){if(old&&old.cap>=n)return old;if(old){sc.remove(old);old.dispose()}const cap=Math.max(4,Math.ceil(n*1.5)),m=new THREE.InstancedMesh(geo,mat,cap);m.cap=cap;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=m.receiveShadow=sh;sc.add(m);return m}
+// алыс үлгісі: ұсақ бөлшексіз, қарапайым геометрия
+function lodG(b){if(b.lg)return b.lg;Geo.lod=.085;try{b.lg=geoOf(b.t,b.v,+[...B].find(q=>q[1]==b)[0].split('|')[2],!!b.t.herd)}finally{Geo.lod=0}if(b.lg.attributes.position.count>b.geo.attributes.position.count*.8){b.lg.dispose();b.lg=b.geo}return b.lg}
+function rebuild(k){const b=B.get(k);if(!b)return;const n=b.set.size,t0=b.t;b.mesh=inst(b.mesh,b.geo,n);b.mesh.castShadow=false;b.mesh.count=0;b.mats=[];for(const o of b.set){const m=matOf(o);if(o.h||t0.live)m.scale(V3.set(0,0,0));b.mats.push(m)}cullK='';for(const q of b.an){q.mesh=inst(q.mesh,q.geo,n,MAT,false);q.mesh.count=0}}
 function link(o){if(o.t.lot||o.t.pump)Park.dirty=true;o.k=keyOf(o);const b=batch(o.k);(o.e?b.bs:b.set).add(o);dirtyK.add(o.k);if(o.e)Site.dirty=true;if(o.t.live||o.t.herd)Fauna.dirty=true}
 function unlink(o){if(o.t.lot||o.t.pump)Park.dirty=true;const b=B.get(o.k);if(b){b.set.delete(o);if(b.bs.delete(o))Site.dirty=true;dirtyK.add(o.k)}if(o.t.live||o.t.herd)Fauna.dirty=true}
 const relinkF=o=>{if(!o.t.fence)return;for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]]){const X=o.x+a,Z=o.z+b;if(!inb(X,Z))continue;const q=objs.get(occ[ix(X,Z)]);if(q&&q.t.fence&&keyOf(q)!=q.k){unlink(q);link(q)}}};
@@ -149,14 +159,14 @@ const dirOf=a=>{let b=0,bd=-9;for(let d=0;d<4;d++){const q=Math.sin(a)*DX[d]+Mat
 const gIx=ix,gCan=can,gAdd=add; // дайын қала құрастырғышқа
 const rle=a=>{let s='',i=0;while(i<a.length){let n=1;while(a[i+n]==a[i]&&n<4096)n++;s+=a[i].toString(36)+(n>1?n:'')+'.';i+=n}return s};
 const unrle=(s,a)=>{let i=0;a.fill(0);for(const p of s.split('.')){if(!p)continue;const v=parseInt(p[0],36)||0,n=+p.slice(1)||1;for(let k=0;k<n&&i<a.length;k++)a[i++]=v}};
-const ser=()=>({v:2,y:1,n:$('cname').value,l:[...land].join(''),g:rle(G0),o:rle(O0),b:[...objs.values()].map(o=>o.e?[o.t.id,o.x,o.z,o.r,o.v,Math.round(o.e/1000),o.D]:[o.t.id,o.x,o.z,o.r,o.v]),c:Traf.save(),a:Air.save(),pk:Park.save(),hm:Hero.home||0,gw:grown,lr:lotsOk});
-function load(d){const g=new Uint8Array(N0*N0),o=new Uint8Array(N0*N0),D=d.v==2?0:48;
+const ser=()=>({v:2,N:N0,y:1,n:$('cname').value,l:[...land].join(''),g:rle(G0),o:rle(O0),b:[...objs.values()].map(o=>o.e?[o.t.id,o.x,o.z,o.r,o.v,Math.round(o.e/1000),o.D]:[o.t.id,o.x,o.z,o.r,o.v]),c:Traf.save(),a:Air.save(),pk:Park.save(),hm:Hero.home||0,gw:grown,lr:lotsOk});
+function load(d){const g=new Uint8Array(N0*N0),o=new Uint8Array(N0*N0),D0=(N0-160)/2,D=d.N==N0?0:d.v==2?D0:48+D0,OW=d.v==2?160:64;
   // 1-нұсқадағы қала 64×64 болатын: жаңа картаның ортасына көшіреміз
-  if(D)for(const[s,a]of[[d.g,g],[d.o,o]]){const q=new Uint8Array(4096);unrle(s||'',q);for(let i=0;i<4096;i++)a[((i>>6)+D)*N0+(i&63)+D]=q[i]}else{unrle(d.g||'',g);unrle(d.o||'',o)}
-  const L=[];if(!D&&typeof d.l=='string')for(let k=0;k<land.length;k++)if(d.l[k]=='1')L.push(k);const LL=L.length?L:LAND0;if(LL.length!=land.reduce((a,v)=>a+v,0)||LL.some(k=>!land[k])){const was=land.slice();setLand(LL);land.forEach((v,k)=>{if(v!=was[k])for(const n of[k,...ln(k)])if(land[n]){const X=(n%NC)*CH,Z=(n/NC|0)*CH;for(let z=Z;z<Z+CH;z++)for(let x=X;x<X+CH;x++)dirtyC.add(ix(x,z))}})}
+  if(D)for(const[s,a]of[[d.g,g],[d.o,o]]){const q=new Uint8Array(OW*OW);unrle(s||'',q);for(let i=0;i<q.length;i++)a[((i/OW|0)+D)*N0+i%OW+D]=q[i]}else{unrle(d.g||'',g);unrle(d.o||'',o)}
+  const L=[];if(d.v==2&&typeof d.l=='string'){const n=D?10:NC,e=(NC-n)/2;for(let k=0;k<n*n;k++)if(d.l[k]=='1')L.push(((k/n|0)+e)*NC+k%n+e)}const LL=L.length?L:LAND0;if(LL.length!=land.reduce((a,v)=>a+v,0)||LL.some(k=>!land[k])){const was=land.slice();setLand(LL);land.forEach((v,k)=>{if(v!=was[k])for(const n of[k,...ln(k)])if(land[n]){const X=(n%NC)*CH,Z=(n/NC|0)*CH;for(let z=Z;z<Z+CH;z++)for(let x=X;x<X+CH;x++)dirtyC.add(ix(x,z))}})}
   for(let i=0;i<g.length;i++){if(g[i]>=BASES.length)g[i]=0;if(o[i]>=OVERS.length)o[i]=0;if(g[i]!=G0[i]||o[i]!=O0[i]){G0[i]=g[i];O0[i]=o[i];mark(i%N0,i/N0|0)}}FX.splice(0).forEach(f=>sc.remove(f.g));
   for(const b of B.values()){b.set.clear();b.bs.clear()}Site.dirty=true;for(const k of B.keys())dirtyK.add(k);objs.clear();occ.fill(0);Fauna.dirty=true;for(const q of d.b||[]){const t=BY[q[0]],x=(q[1]|0)+D,z=(q[2]|0)+D,r=q[3]&3;if(t&&cells(t,x,z,r,(X,Z)=>inb(X,Z)&&!occ[ix(X,Z)]))add(t,x,z,r,q[4]|0,(+q[5]||0)*1000,+q[6]||0)}
-  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Crash.clear();Police.clear();if(Deep.cur)Deep.shut();lotsOk=d.lr|0;Traf.restore(d.c||[]);Park.restore(d.pk);Hero.home=Array.isArray(d.hm)?d.hm:null;grown=d.gw|0;Air.restore(d.a,d.v!=2||!d.a);seaFit();
+  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Crash.clear();Police.clear();if(Deep.cur)Deep.shut();lotsOk=d.lr|0;const sh=D&&d.v==2?D:0;Traf.restore((d.c||[]).map(q=>[q[0],q[1],q[2]+D,q[3]+D,q[4]]));Park.restore(sh?(d.pk||[]).map(q=>{q=[...q];if(q[6])q[6]=String(q[6]).split(',').map(v=>+v+sh).join();return q}):d.pk);Hero.home=Array.isArray(d.hm)?d.hm.map(v=>v+D):null;grown=d.gw|0;Air.restore(D&&d.a?d.a.map(q=>[q[0],q[1],q[2]+D,q[3]+D,q[4]]):d.a,d.v!=2||!d.a);seaFit();
   // бұрын салынған ирек, қабаттасқан жолдар бір рет түзуленеді
   load.tidy=0;if(!d.y&&d.o)load.tidy=Roads.tidy()}
 // көпір қоршауы
@@ -205,9 +215,18 @@ const bx=new THREE.Box3();
 function pickObj(px,py){ground(px,py);let best=null,bd=1e9;for(const o of objs.values()){const q=batch(o.k).geo.boundingBox,[w,d]=dims(o.t,o.r),s=.08,f=o.t.live&&!o.e&&Fauna.of(o);if(f){bx.min.set(f.x-.32,0,f.z-.32);bx.max.set(f.x+.32,Math.max(q.max.y*.95,.25),f.z+.32);const p=ray.ray.intersectBox(bx,V3);if(p){const D=p.distanceTo(cam.position);if(D<bd){bd=D;best=o}}continue}bx.min.set(o.x-HF+s,0,o.z-HF+s);bx.max.set(o.x-HF+w-s,Math.max(q.max.y*.9,.1),o.z-HF+d-s);const p=ray.ray.intersectBox(bx,V3);if(p){const D=p.distanceTo(cam.position);if(D<bd){bd=D;best=o}}}return best}
 // экраннан тыс нысандарды салмау
 const frU=new THREE.Frustum(),frM=new THREE.Matrix4(),spH=new THREE.Sphere();let cullK='';
-function cull(){const all=rd.shadowMap.needsUpdate,k=all?'':cam.matrixWorld.elements.map(v=>v.toFixed(3)).join()+cam.aspect;if(!all&&k==cullK)return;cullK=k;if(!all)frU.setFromProjectionMatrix(frM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-  for(const b of B.values()){const m=b.mesh;if(!m||!b.mats)continue;const L=b.mats;if(all){if(b.cut){for(let i=0;i<L.length;i++)m.setMatrixAt(i,L[i]);m.count=L.length;m.instanceMatrix.needsUpdate=true;b.cut=false}continue}
-    if(!b.geo.boundingSphere)b.geo.computeBoundingSphere();const q=b.geo.boundingSphere,r=(q.radius+Math.hypot(q.center.x,q.center.z))*1.15;let n=0;for(const M of L){const e=M.elements;spH.center.set(e[12],q.center.y,e[14]);spH.radius=r;if(frU.intersectsSphere(spH))m.setMatrixAt(n++,M)}m.count=n;m.instanceMatrix.needsUpdate=true;b.cut=n<L.length||b.cut}}
+// көрінетіндері ғана салынады: жақыны толық, алысы жеңіл үлгімен, нүктедей кішірейгені мүлде салынбайды
+const upI=(m,n)=>{const a=m.instanceMatrix;a.updateRange.offset=0;a.updateRange.count=n*16;a.needsUpdate=true};
+let CQ=1;function cull(){const all=rd.shadowMap.needsUpdate,k=cam.matrixWorld.elements.map(v=>v.toFixed(3)).join()+cam.aspect+cam.fov;if(!all&&k==cullK){for(const b of shOn){b.sh.visible=false;if(b.shl)b.shl.visible=false}shOn.length=0;return}cullK=k;frU.setFromProjectionMatrix(frM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  const P=cam.position,pk=2*Math.tan(cam.fov*Math.PI/360),sx=sun.target.position.x,sz=sun.target.position.z,R1=sunR+14;for(const b of shOn){b.sh.visible=false;if(b.shl)b.shl.visible=false}shOn.length=0;
+  for(const b of B.values()){const m=b.mesh;if(!m||!b.mats)continue;const L=b.mats;if(!L.length){m.count=0;if(b.ml)b.ml.count=0;b.nv=0;continue}
+    if(!b.geo.boundingSphere)b.geo.computeBoundingSphere();const q=b.geo.boundingSphere,r=(q.radius+Math.hypot(q.center.x,q.center.z))*1.15,far=(r*7+5)/pk*CQ,out=r*120/pk*CQ;let n=0,l=0;b.vis=b.vis||[];
+    for(let i=0;i<L.length;i++){const e=L[i].elements;if(!e[0]&&!e[2])continue;spH.center.set(e[12],q.center.y,e[14]);spH.radius=r;if(!frU.intersectsSphere(spH))continue;const D=Math.hypot(e[12]-P.x,q.center.y-P.y,e[14]-P.z)-r;if(D>out)continue;
+      if(D>far){if(!b.ml||b.ml.cap<L.length){b.ml=inst(b.ml,lodG(b),L.length);b.ml.castShadow=false}b.ml.setMatrixAt(l++,L[i])}else{b.vis[n]=L[i];m.setMatrixAt(n++,L[i])}}
+    m.count=b.nv=n;m.visible=n>0;if(n)upI(m,n);if(b.ml){b.ml.count=l;b.ml.visible=l>0;if(l)upI(b.ml,l)}
+    // көлеңке тек күн қорабындағы нысандардан түседі
+    if(all&&!b.t.paint){let a=0,c=0;for(let i=0;i<L.length;i++){const e=L[i].elements;if(!e[0]&&!e[2]||Math.abs(e[12]-sx)>R1||Math.abs(e[14]-sz)>R1)continue;const nr=(e[12]-view.x)**2+(e[14]-view.z)**2<170;if(nr){if(!b.sh||b.sh.cap<L.length){b.sh=inst(b.sh,b.geo,L.length,SHM);b.sh.receiveShadow=false}b.sh.setMatrixAt(a++,L[i])}else{if(!b.shl||b.shl.cap<L.length){b.shl=inst(b.shl,lodG(b),L.length,SHM);b.shl.receiveShadow=false}b.shl.setMatrixAt(c++,L[i])}}
+      if(a||c){if(!b.sh)b.sh=inst(null,b.geo,1,SHM);b.sh.count=a;b.sh.visible=a>0;if(a)upI(b.sh,a);if(b.shl){b.shl.count=c;b.shl.visible=c>0;if(c)upI(b.shl,c)}shOn.push(b)}}}}
 // ---------- Салу мен бұзу анимациясы ----------
 const FX=[],scafM=new THREE.LineBasicMaterial({color:0xf2a51a}),scafG=(()=>{const p=[];for(const y of[0,.34,.67,1])p.push(-.5,y,-.5,.5,y,-.5,.5,y,-.5,.5,y,.5,.5,y,.5,-.5,y,.5,-.5,y,.5,-.5,y,-.5);for(const a of[-.5,0,.5])for(const b of[-.5,.5])p.push(a,0,b,a,1,b,b,0,a,b,1,a);for(const s of[-.5,.5])for(let i=0;i<3;i++)p.push(-.5,i*.335,s,.5,(i+1)*.335,s,s,i*.335,.5,s,(i+1)*.335,-.5);return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(p,3))})();
 function fxAdd(o,del){if(FX.length>40||o.e)return false;const b=batch(o.k),g=new THREE.Group(),i=new THREE.Group(),m=new THREE.Mesh(b.geo,MAT);i.add(m);for(const q of b.an){const n=new THREE.Mesh(q.geo,MAT);n.position.set(...q.a.p);i.add(n)}g.add(i);matOf(o).decompose(i.position,i.quaternion,i.scale);const[w,d]=dims(o.t,o.r),H=Math.max(.3,b.geo.boundingBox.max.y),big=w*d>1&&!o.t.paint;
@@ -219,9 +238,9 @@ let last=0,autoT=0,gloom=0,onFrame=()=>{};
 // баяу құрылғыда анықтықты өзі түсіреді
 let pr=rd.getPixelRatio(),fN=0,fS=0;const tune=d=>{if(d>250||document.hidden){fN=fS=0;return}fN++;fS+=d;if(fN<90)return;const a=fS/fN;fN=fS=0;if(a>37&&pr>1){pr=Math.max(1,pr-.25);rd.setPixelRatio(pr);resize()}};
 function frame(ms){requestAnimationFrame(frame);tune(ms-last);const dt=Math.min(.05,(ms-last)/1000||.016),T=ms/1000;last=ms;
-  flushGround(700);if(dirtyK.size){let n=0;for(const k of dirtyK){dirtyK.delete(k);rebuild(k);if(++n>60)break}rd.shadowMap.needsUpdate=true}if(roadsD){scanRoads();Traf.scan()}fxStep(dt);
+  flushGround(!ready?34:dirtyC.size<1500?8:12);if(!dirtyC.size)chunkLod(dt);if(dirtyK.size){let n=0;for(const k of dirtyK){dirtyK.delete(k);rebuild(k);if(++n>60)break}rd.shadowMap.needsUpdate=true}if(roadsD){scanRoads();Traf.scan()}fxStep(dt);
   if(env.auto){autoT+=dt;if(autoT>35){autoT=0;const k=Object.keys(TIMES);env.time=k[(k.indexOf(env.time)+1)%4];dayUI()}}
   const q=TIMES[env.time],k=1-Math.exp(-dt*1.6),dk=env.weather=='ashyq'?1:.8;cur.s.lerp(tmpC.set(q.s),k);cur.h.lerp(tmpC.set(q.h),k);cur.g.lerp(tmpC.set(q.g),k);cur.w.lerp(tmpC.set(q.w),k);cur.z.lerp(tmpC.set(q.z),k);const gl=env.weather=='ashyq'?0:1;gloom+=(gl-gloom)*k;UN.uHor.value.copy(cur.w).lerp(tmpC.set(0x9aa4ad).multiplyScalar(1-cur.n*.8),gloom*.6);UN.uZen.value.copy(cur.z).lerp(tmpC.set(0x7f8a96).multiplyScalar(1-cur.n*.85),gloom*.7);UN.uDay.value=(1-cur.n*.96)*(1-gloom*.6);skyM.uniforms.T.value=T;skyM.uniforms.C.value=gloom;sc.fog.color.copy(UN.uHor.value);const cd=cam.position.distanceTo(V3.set(view.x,0,view.z));sc.fog.near=70+cd*1.1;sc.fog.far=560+cd*1.6;cur.si+=(q.si*dk-cur.si)*k;cur.hi+=(q.hi-cur.hi)*k;cur.n+=(q.n-cur.n)*k;
   sun.color.copy(cur.s);sun.intensity=cur.si;hemi.color.copy(cur.h);hemi.groundColor.copy(cur.g);hemi.intensity=cur.hi*(1+cur.n*(Hero.on||Drive.on?1.1:0));UN.uNight.value=cur.n;glMat.opacity=cur.n*.75;if(glM)glM.visible=cur.n>.05&&glM.count>0;
-  for(const b of B.values())if(b.an.length&&b.set.size&&b.mats)for(const a of b.an){if(!a.mesh)continue;const s=a.a,g=s.osc?Math.sin(T*s.s*2)*s.osc:T*s.s;Eu.set(s.ax=='x'?g:0,s.ax=='y'?g:0,s.ax=='z'?g:0);M5.makeRotationFromEuler(Eu).setPosition(...s.p);for(let i=0;i<b.mats.length;i++)a.mesh.setMatrixAt(i,M4.multiplyMatrices(b.mats[i],M5));a.mesh.instanceMatrix.needsUpdate=true}
+  for(const b of B.values())if(b.an.length&&b.set.size&&b.mats)for(const a of b.an){if(!a.mesh)continue;const s=a.a,g=s.osc?Math.sin(T*s.s*2)*s.osc:T*s.s;Eu.set(s.ax=='x'?g:0,s.ax=='y'?g:0,s.ax=='z'?g:0);M5.makeRotationFromEuler(Eu).setPosition(...s.p);const n=b.nv||0;a.mesh.count=n;for(let i=0;i<n;i++)a.mesh.setMatrixAt(i,M4.multiplyMatrices(b.vis[i],M5));if(n)upI(a.mesh,n);a.mesh.visible=n>0}
   Drive.step(dt);Hero.step(dt,T);Park.step();Crash.step(dt);Police.step(dt,T);Traf.step(dt);Air.step(dt,T);Fauna.step(dt,T);Sound.step(dt);Site.step(dt,T);sky(T);particles(dt,T);weather(dt,T);placeCam(dt);sunFollow();onFrame(dt,T);if(Hero.room){rd.shadowMap.needsUpdate=true;rd.render(Hero.scene,Hero.rc)}else{cull();rd.render(sc,cam)}}

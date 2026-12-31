@@ -4,9 +4,9 @@ function genCity(seed,demo,opt={}){
   // үлгі қала 64×64, ол картаның ортасындағы 4×4 бөлікке түседі
   // opt.town — нақты қала: орам саны, әуежайы, жағалауы towns.js кестесінен
   const TW8=opt.town,CC=TW8?TW8.c:7,CR=TW8?TW8.r:6,N0=CC*9+1,NZ=CR*9+1,AD=TW8?[4,12,16][TW8.air]:0,SEA=TW8&&TW8.sea?16:0;
-  const M=TW8?Math.round(80-(N0-SEA)/2):48,Mz=TW8?Math.round(80-(AD+3+NZ+8)/2)+AD+3:48,ix=(x,z)=>gIx(x+M,z+Mz),can=(t,x,z,r)=>gCan(t,x+M,z+Mz,r),add=(t,x,z,r,v)=>gAdd(t,x+M,z+Mz,r,v);
+  const M=TW8?Math.round(HF-(N0-SEA)/2):HF-32,Mz=TW8?Math.round(HF-(AD+3+NZ+8)/2)+AD+3:HF-32,ix=(x,z)=>gIx(x+M,z+Mz),can=(t,x,z,r)=>gCan(t,x+M,z+Mz,r),add=(t,x,z,r,v)=>gAdd(t,x+M,z+Mz,r,v);
   let s=seed||1;const R=()=>{s=(s*16807)%2147483647;return s/2147483647},pk=a=>a[Math.floor(R()*a.length)],sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  {const l=new Uint8Array(NC*NC);for(const k of LAND0)l[k]=1;if(demo)l[2*NC+3]=l[2*NC+4]=1;if(TW8){l.fill(0);const f=v=>Math.max(0,Math.min(NC-1,Math.floor(v/CH)));for(let a=f(M-SEA);a<=f(M+Math.max(N0,TW8.air==2?32:24));a++)for(let b=f(Mz-AD-4);b<=f(Mz+NZ+7);b++)l[b*NC+a]=1}load({v:2,l:[...l].join(''),g:'',o:'',b:[],a:[]})}const put=(id,x,z,r=0,v=0)=>BY[id]&&can(BY[id],x,z,r)?add(BY[id],x,z,r,v):null;
+  {const l=new Uint8Array(NC*NC);for(const k of LAND0)l[k]=1;if(demo)l[(NC/2-3)*NC+NC/2-2]=l[(NC/2-3)*NC+NC/2-1]=1;if(TW8){l.fill(0);const f=v=>Math.max(0,Math.min(NC-1,Math.floor(v/CH)));for(let a=f(M-SEA);a<=f(M+Math.max(N0,TW8.air==2?32:24));a++)for(let b=f(Mz-AD-4);b<=f(Mz+NZ+7);b++)l[b*NC+a]=1}load({v:2,N:HF*2,l:[...l].join(''),g:'',o:'',b:[],a:[]})}const put=(id,x,z,r=0,v=0)=>BY[id]&&can(BY[id],x,z,r)?add(BY[id],x,z,r,v):null;
   // өзен
   const river=TW8?TW8.rc>=0:demo||R()>.35,rc=TW8?TW8.rc:demo?3:1+Math.floor(R()*5);if(river)for(let z=0;z<NZ-1;z++){const c=rc*9+4.5+Math.sin(z*.23)*1.3;for(let x=0;x<N0;x++)if(Math.abs(x+.5-c)<(TW8&&TW8.rw||2.1))G0[ix(x,z)]=1}
   // жолдар

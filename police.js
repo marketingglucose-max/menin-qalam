@@ -23,9 +23,9 @@ const Police=(()=>{
   function flow(x,z){const X=Math.floor(x+HF),Z=Math.floor(z+HF);let s=-1,bd=1e9;for(let r=0;r<12&&s<0;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(Math.max(Math.abs(a),Math.abs(b))==r&&isR(X+a,Z+b)&&a*a+b*b<bd){bd=a*a+b*b;s=ix(X+a,Z+b)}if(s<0||s==fKey&&fT>0)return;fKey=s;fT=2;fld=fld||new Int16Array(N0*N0);fld.fill(-1);fld[s]=0;const Q=[s];for(let h=0;h<Q.length;h++){const i=Q[h];for(let d=0;d<4;d++){const a=i%N0+DX[d],b=(i/N0|0)+DZ[d];if(isR(a,b)){const j=ix(a,b);if(fld[j]<0){fld[j]=fld[i]+1;Q.push(j)}}}}}
   const step1=(X,Z)=>{const f=fld[ix(X,Z)];if(f<=0)return null;for(let d=0;d<4;d++){const a=X+DX[d],b=Z+DZ[d];if(isR(a,b)&&fld[ix(a,b)]==f-1)return[a,b,d]}return null};
   function next(x,z){const n=step1(Math.floor(x+HF),Math.floor(z+HF));return n&&[n[0]+.5-HF,n[1]+.5-HF]}
-  function drive(c,dt,m,T){const X=Math.floor(c.x+HF),Z=Math.floor(c.z+HF),d=Math.hypot(T.x-c.x,T.z-c.z),dir=m&&sees(c,m,2.8);let ax=T.x,az=T.z,vm=2.75+st*.13;
+  function drive(c,dt,m,T){const X=Math.floor(c.x+HF),Z=Math.floor(c.z+HF),d=Math.hypot(T.x-c.x,T.z-c.z),dir=m&&sees(c,m,2.8);let ax=T.x,az=T.z,vm=(2.75+st*.13)*Math.max(1.12,SPD()*.92);
     if(dir){const t=Math.min(.5,d/3);if(!m.foot&&m.c){const V=Crash.getV(m.c.ty=='car'?m.c:{...m.c,sx:0,sz:0});ax+=V[0]*t;az+=V[1]*t}}
-    else if(isR(X,Z)&&fld&&fld[ix(X,Z)]>=0){const n=step1(X,Z);if(n){const q=step1(n[0],n[1]),in1=Math.hypot(n[0]+.5-HF-c.x,n[1]+.5-HF-c.z);if(q&&q[2]!=n[2]&&in1<1.15)vm=1.35;const p=q&&in1<.62?q:n;ax=p[0]+.5-HF;az=p[1]+.5-HF}}
+    else if(isR(X,Z)&&fld&&fld[ix(X,Z)]>=0){const n=step1(X,Z);if(n){const q=step1(n[0],n[1]),in1=Math.hypot(n[0]+.5-HF-c.x,n[1]+.5-HF-c.z);if(q&&q[2]!=n[2]&&in1<1.15+Math.max(0,c.v-2.4)*.5)vm=1.45;const p=q&&in1<.62?q:n;ax=p[0]+.5-HF;az=p[1]+.5-HF}}
     else{let b=9;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(isR(X+i,Z+j)&&i*i+j*j<b){b=i*i+j*j;ax=X+i+.5-HF;az=Z+j+.5-HF}}
     const e=wrap(Math.atan2(ax-c.x,az-c.z)-c.a),av=Math.abs(c.v),hp=c.D?c.D.hp:0;if(Math.abs(e)>.4)vm=Math.min(vm,Math.abs(e)>1.2?.7:1.25);if(!isR(X,Z))vm=Math.min(vm,1.5);vm*=1-Math.max(0,hp-.4)*.6;
     // тұрған көлікті итермей, қозғалғанын сәл ғана қысады
@@ -33,7 +33,7 @@ const Police=(()=>{
     // тоқтаған көліктің жанына тоқтайды
     if(m&&d<(m.foot?.8:.62)&&m.v<.45){vm=0;if(m.foot&&!c.of2&&off<2&&m.y<.5)officer(c)}if(!m&&d<1.2)vm=.0;
     if(c.rv>0){c.rv-=dt;c.v+=(-.8-c.v)*Math.min(1,dt*5);Crash.move(c,dt,-Math.max(-1,Math.min(1,e*3))*1.6);return}
-    c.v+=Math.max(-6*dt,Math.min(2.3*dt,vm-c.v));const w=Math.max(-1,Math.min(1,e*4.5))*Math.min(av/.3,4.2);c.st2=w;const x0=c.x,z0=c.z;Crash.move(c,dt,w);c.t=vm>.3&&Math.hypot(c.x-x0,c.z-z0)<dt*.12?c.t+dt:Math.max(0,c.t-dt*2);if(c.t>.9){c.t=0;c.rv=.75;c.bk=(c.bk||0)+1}}
+    c.v+=Math.max(-6*dt,Math.min(2.3*SPD()*dt,vm-c.v));const w=Math.max(-1,Math.min(1,e*4.5))*Math.min(av/.3,4.2);c.st2=w;const x0=c.x,z0=c.z;Crash.move(c,dt,w);c.t=vm>.3&&Math.hypot(c.x-x0,c.z-z0)<dt*.12?c.t+dt:Math.max(0,c.t-dt*2);if(c.t>.9){c.t=0;c.rv=.75;c.bk=(c.bk||0)+1}}
   // ---------- жаяу қызметкер ----------
   const OF=[];function officer(c){off++;let o=OF.find(o=>!o.on);if(!o){o={f:Fig.make({n:'Полиция',g:'m',top:0x1f3357,in:0xe8eef4,leg:0x182338,shoe:0x15161a,hair:0x1c1612,st:'jacket'},MAT)};o.f.G.traverse(m=>m.castShadow=false);const h=new THREE.Mesh(gOf(b=>{b.cyl(0,.17,-.005,.118,.13,.05,0x16243f,14);b.cyl(0,.158,.02,.108,.112,.014,0x0f1626,14);b.box(0,.185,.115,.03,.03,.008,0xf2c13a)}),MAT);h.position.y=.06;o.f.head.add(h);OF.push(o);sc.add(o.f.G)}const p=Hero.spot(c.x+Math.cos(c.a)*.18,c.z-Math.sin(c.a)*.18,0);Object.assign(o,{on:1,c,x:p[0],z:p[1],a:c.a,v:0});c.of2=o;o.f.G.visible=true;o.f.G.scale.setScalar(.105);snd(300,.08,220)}
   const unoff=o=>{if(!o.on)return;o.on=0;off--;if(o.c)o.c.of2=null;o.f.G.visible=false};

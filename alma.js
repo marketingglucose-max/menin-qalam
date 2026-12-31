@@ -1,8 +1,8 @@
 'use strict';
 // Дайын Алматы: зәулім мұнаралар, бос алаңдар, екі өзен, қала ішінен өтетін қос жолды теміржол және халықаралық әуежай
 function genAlmaty(){
-  const X0=50,Z0=67,RW=[0,9,18,25,34],ZR=[0,9,18,25,34,43],W=64;let s=2292;const R=()=>{s=(s*16807)%2147483647;return s/2147483647},pk=a=>a[Math.floor(R()*a.length)];
-  const l=new Uint8Array(NC*NC);for(let a=3;a<8;a++)for(let b=3;b<8;b++)l[b*NC+a]=1;load({v:2,n:'Алматы',l:[...l].join(''),g:'',o:'',b:[],a:[]});
+  const X0=HF-30,Z0=HF-13,RW=[0,9,18,25,34],ZR=[0,9,18,25,34,43],W=64;let s=2292;const R=()=>{s=(s*16807)%2147483647;return s/2147483647},pk=a=>a[Math.floor(R()*a.length)];
+  const l=new Uint8Array(NC*NC);for(let a=NC/2-2;a<NC/2+3;a++)for(let b=NC/2-2;b<NC/2+3;b++)l[b*NC+a]=1;load({v:2,N:N0,n:'Алматы',l:[...l].join(''),g:'',o:'',b:[],a:[]});
   const I=(x,z)=>ix(x+X0,z+Z0),ok=(x,z)=>inb(x+X0,z+Z0),put=(id,x,z,r=0,v=0)=>{const t=BY[id];return t&&can(t,x+X0,z+Z0,r)?add(t,x+X0,z+Z0,r,v):null};
   // Үлкен Алматы және Кіші Алматы өзендері таудан төмен ағады
   const riv=[z=>13.5+Math.sin(z*.21)*1.25,z=>49.5+Math.sin(z*.18+2)*1.3];for(const f of riv)for(let z=-19;z<61;z++)for(let x=0;x<W;x++)if(Math.abs(x+.5-f(z))<2.35)G0[I(x,z)]=1;
@@ -23,7 +23,7 @@ function genAlmaty(){
     '2,1':['zegiz','zbank','zoq','zyelken'],'3,1':['burj','zoq','zburama'],'4,1':['zsagat','zoraq','zgate','zhexa'],
     '0,2':['zdongelek','zkub','zcapsul','zburama'],'2,2':['zempire','zpagodaT','zdna'],'3,2':'qazotel','4,2':['zsatyly','zbiznes','zpir'],'6,2':['zegiz','zspiral','zbank','zhotel'],
     '3,3':['zyelken','zdongelek','zkub','zegiz'],'6,3':'heli'};
-  for(let j=0;j<4;j++)for(const i of[0,2,3,4,6]){const X=i*9+1,Z=[1,10,26,35][j],q=P[i+','+j];if(!q)free(X,Z);else if(q=='heli')heli(X,Z,['zoq','zcapsul']);else if(typeof q=='string')solo(X,Z,q,15);else sky(X,Z,q.length==3?15:(i+j)%2?6:5,q)}
+  for(let j=0;j<4;j++)for(const i of[0,2,3,4,6]){const X=i*9+1,Z=[1,10,26,35][j],q=P[i+','+j];if(!q)continue;else if(q=='heli')heli(X,Z,['zoq','zcapsul']);else if(typeof q=='string')solo(X,Z,q,15);else sky(X,Z,q.length==3?15:(i+j)%2?6:5,q)}
   // өзен жағалауы
   riv.forEach((f,k)=>{for(let z=-18;z<60;z++){const c=f(z);if(z%7==3)put(pk(['jelken','qayiq','yahta']),Math.floor(c),z,pk([0,2]));for(const x of[Math.floor(c-3.6),Math.floor(c+3.2)])if(ok(x,z)&&G0[I(x,z)]!=1){const i=(z+99)%4;if(i==0)put(k?'qaiyn':'terek',x,z);else if(z>0&&z<43)put(i==2?'oryndyq':i==1?'raushan':'sham',x,z,x<c?1:3)}}});
   // теміржол бойы
@@ -33,7 +33,7 @@ function genAlmaty(){
   for(let x=0;x<W;x++)if(R()<.3)put(pk(TR),x,-2);
   // қала шетіндегі жайылымда мал мен аңдар өзі жайылады
   [['ajylqy',5],['aqoi',7],['asiyr',4],['atuie',2],['akiik',3],['aeshki',3]].forEach(([id,n],k)=>{const cx=5+k*10,cz=k%2?56:52;for(let i=0,g=0;i<n&&g<60;g++)if(put(id,Math.round(cx+(R()-.5)*8),Math.round(cz+(R()-.5)*6),Math.floor(R()*4)))i++});for(let i=0;i<4;i++)put('aqqu',Math.floor(riv[i%2](52+i))+(i%2),50+i*2,i);
-  growCity();
+  growCity(71,1);
   // қызықты көліктер
   Traf.scan();const C=ITEMS.filter(t=>t.drive&&!/syra|f1|traktor|qar$/.test(t.id));C.forEach((t,i)=>Traf.place(t,0,X0+(i*11)%W,Z0+ZR[i%6],1));
   for(const b of B.keys())dirtyK.add(b);markAll();rivFit();roadsD=true;emit=null}

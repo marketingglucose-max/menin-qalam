@@ -88,8 +88,8 @@ function lotRoads(){let made=0;const ok=i=>G0[i]!=1;for(const o of[...objs.value
   if(made){roadsD=true;emit=null;Park.dirty=true}return made}
 
 // ---------- қалаға көпқабатты тұрақтар: жолдың бойындағы бос жерге, бір-бірінен алыс ----------
-function addDecks(n=3){let made=0;const TC=['tab','gul'];
-  for(const[id,N]of[['kopparking5',2],['kopparking',n]]){const t=BY[id],P=[...objs.values()].filter(o=>o.t.deck).map(o=>[o.x+1,o.z+1]),C=[];let have=[...objs.values()].filter(o=>o.t.id==id).length,cx=0,cz=0,m=0;if(have>=N)continue;for(const o of objs.values())if(o.t.cat=='uy'||o.t.cat=='zau'){cx+=o.x;cz+=o.z;m++}if(!m)return made;cx/=m;cz/=m;
+function addDecks(n=3,m5=2){let made=0;const TC=['tab','gul'];
+  for(const[id,N]of[['kopparking5',m5],['kopparking',n]]){const t=BY[id],P=[...objs.values()].filter(o=>o.t.deck).map(o=>[o.x+1,o.z+1]),C=[];let have=[...objs.values()].filter(o=>o.t.id==id).length,cx=0,cz=0,m=0;if(have>=N)continue;for(const o of objs.values())if(o.t.cat=='uy'||o.t.cat=='zau'){cx+=o.x;cz+=o.z;m++}if(!m)return made;cx/=m;cz/=m;
     // жалғыз ағаш пен гүл ғана орын босатады, ғимаратқа тимейді
     const cell=(X,Z)=>{const i=ix(X,Z);if(!inb(X,Z)||!land[(Z>>4)*NC+(X>>4)]||O0[i]||G0[i]==1)return-1;const o=objs.get(occ[i]);return!o?0:o.t.w==1&&o.t.d==1&&TC.includes(o.t.cat)?1:-1};
     for(let z=1;z<N0-6;z++)for(let x=1;x<N0-6;x++)for(let r=0;r<4;r++){const[w,d]=dims(t,r),hw=w>>1,hd=d>>1,f=r==0?[x+hw,z+d]:r==1?[x+w,z+hd]:r==2?[x+hw,z-1]:[x-1,z+hd];if(!inb(f[0],f[1])||!isR(f[0],f[1]))continue;let bad=0,k=0;for(let a=0;a<w&&!bad;a++)for(let b=0;b<d;b++){const c=cell(x+a,z+b);if(c<0){bad=1;break}k+=c}if(bad)continue;
