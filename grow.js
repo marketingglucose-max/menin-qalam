@@ -56,4 +56,4 @@ function growCity(seed=71){
   const strip=(n,at,r)=>{for(let i=2;i<n-3;i+=3){const[x,z]=at(i);if(R()<.16){put(pk(TR),x,z);continue}const id=nx(HL,1,0)[0];put(id,x,z,r,col(BY[id]));const[a,b]=r%2?[x,z+2]:[x+2,z];put(pk(TR),a,b);if(R()<.5)put(pk(FL),r%2?x+1:a,r%2?b:z+1)}},nX=ox1-ox0,nZ=oz1-oz0;
   strip(nX,i=>[ox0+i,oz0-2],0);strip(nX,i=>[ox0+i,oz1+1],2);strip(nZ,i=>[ox0-2,oz0+i],1);strip(nZ,i=>[ox1+1,oz0+i],3);
   for(let x=X0-2;x<X1+2;x+=3)for(const z of[Z0-1,Z1])if(R()<.6)put(pk(TR),x,z);for(let z=Z0-2;z<Z1+2;z+=3)for(const x of[X0-1,X1])if(R()<.6)put(pk(TR),x,z);
-  grown++;for(const k of B.keys())dirtyK.add(k);markAll();seaFit();roadsD=true;emit=null;Park.dirty=true;return L.length}
+  addDecks(4);lotRoads();lotsOk=1;grown++;for(const k of B.keys())dirtyK.add(k);markAll();seaFit();roadsD=true;emit=null;Park.dirty=true;return L.length}

@@ -27,7 +27,7 @@ vN=mat3(wM)*normal;vW=(wM*vec4(transformed,1.)).xyz;`);
 #ifdef BUILD
 if(vL>vH)discard;
 #endif
-vec3 dN=normalize(vN),vd=normalize(cameraPosition-vW);if(dot(dN,vd)<0.)dN=-dN;float far=min(1.,26./distance(cameraPosition,vW));
+vec3 cP=-vec3(dot(viewMatrix[0].xyz,viewMatrix[3].xyz),dot(viewMatrix[1].xyz,viewMatrix[3].xyz),dot(viewMatrix[2].xyz,viewMatrix[3].xyz)),dN=normalize(vN),vd=normalize(cP-vW);if(dot(dN,vd)<0.)dN=-dN;float far=min(1.,26./distance(cP,vW));
 {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=dot(c,vec3(.3,.59,.11));if(vFx<2.5||vFx>3.5)c=mix(vec3(l),c,1.-.54*smoothstep(.18,.72,mx-mn));
 if(vFx>1.5&&vFx<2.5){c*=vec3(.86,.84,.72)*(1.+(ns(vW*42.)-.5)*.75*far);c=mix(c,uLeaf*(l*.95+.18),uMix);}
 float wal=step(7.5,vFx)*step(vFx,8.5)*step(abs(dN.y),.5);
@@ -50,11 +50,11 @@ float raw=smoothstep(vH-.55,vH-.15,vL)*step(vFx,8.5);c=mix(c,vec3(.6,.59,.56)*(.
 diffuseColor.rgb=c;}`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 #ifndef BUILD
-if(vFx>2.5&&vFx<3.5)totalEmissiveRadiance+=diffuseColor.rgb*(.18+uNight*.8);else if(vFx>.5&&vFx<1.29)totalEmissiveRadiance+=vec3(1.,.72,.36)*uNight*.8;
+if(vFx>8.6&&vFx<9.4)totalEmissiveRadiance+=diffuseColor.rgb*(dN.y<-.5?.42:.24);if(vFx>2.5&&vFx<3.5)totalEmissiveRadiance+=diffuseColor.rgb*(.18+uNight*.8);else if(vFx>.5&&vFx<1.29)totalEmissiveRadiance+=vec3(1.,.72,.36)*uNight*.8;
 #endif`)
       .replace('#include <fog_fragment>',`
 #ifndef BUILD
-if(vFx>.5&&vFx<1.5||vFx>3.5&&vFx<4.5){vec3 r=reflect(-vd,dN),sk=mix(uHor,uZen,clamp(r.y*1.5,0.,1.));sk=mix(sk,uHor*.42,smoothstep(.12,-.1,r.y-.1*ns(vec3(r.xz*7.,1.))));float F=pow(1.-max(dot(dN,vd),0.),4.),sp=pow(max(dot(r,uSun),0.),70.)*uDay;
+if(vFx>.5&&vFx<1.5||vFx>3.5&&vFx<4.5){vec3 r=reflect(-vd,dN),sk=mix(uHor,uZen,clamp(r.y*1.5,0.,1.));sk=mix(sk,mix(uHor*.42,uZen*.8,.5),1.-smoothstep(-.1,.12,r.y-.1*ns(vec3(r.xz*7.,1.))));if(vFx>3.5||vFx>1.32){float gy=1.-smoothstep(-.05,.07,r.y-.09*ns(vec3(r.xz*5.,1.)));sk=mix(sk,vec3(.2,.195,.185)*(.12+.88*uDay),gy);}float F=pow(1.-max(dot(dN,vd),0.),4.),sp=pow(max(dot(r,uSun),0.),70.)*uDay;
  if(vFx<1.5){float lit=uNight*step(vFx,1.29),in1=.75+.5*ns(vec3(vW.x*9.,vW.y*13.,vW.z*9.));vec3 g=mix(vec3(.075,.105,.13),diffuseColor.rgb*.42,.45)*in1*(.35+.65*uDay);g=mix(g,sk,.3+.62*F)+sp*.8;if(vFx>1.22&&vFx<1.29){vec2 t=normalize(vec2(dN.z,-dN.x)+1e-5),q=vec2(dot(vW.xz,t)/.19,vW.y/.2),w=fwidth(q),f=abs(fract(q)-.5);float pn=h3(vec3(floor(q),3.));g*=.82+.36*pn;lit*=step(.42,pn)*1.25;float m=max(smoothstep(.455-w.x,.5,f.x),smoothstep(.44-w.y,.5,f.y))*clamp(1.25-max(w.x,w.y),0.,1.);g=mix(g,vec3(.62,.66,.69)*(.12+.88*uDay)*(.6+.5*max(dot(dN,uSun),0.)),m*.75);}
   gl_FragColor.rgb=mix(g,gl_FragColor.rgb*(.7+.5*ns(vW*8.)),lit);}
  else gl_FragColor.rgb=gl_FragColor.rgb*.94+sk*(.07+.5*F)+sp*.75;}
@@ -139,7 +139,7 @@ function unlink(o){if(o.t.lot||o.t.pump)Park.dirty=true;const b=B.get(o.k);if(b)
 const relinkF=o=>{if(!o.t.fence)return;for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]]){const X=o.x+a,Z=o.z+b;if(!inb(X,Z))continue;const q=objs.get(occ[ix(X,Z)]);if(q&&q.t.fence&&keyOf(q)!=q.k){unlink(q);link(q)}}};
 const cells=(t,x,z,r,f)=>{const[w,d]=dims(t,r);for(let a=0;a<w;a++)for(let b=0;b<d;b++)if(f(x+a,z+b)===false)return false;return true};
 function can(t,x,z,r,ig){return cells(t,x,z,r,(X,Z)=>{if(!inb(X,Z))return false;const i=ix(X,Z);if(occ[i]&&occ[i]!=ig)return false;if(t.on=='any')return;if(O0[i])return !!t.drive&&isRoad(O0[i])?undefined:false;if((t.on=='water')!=(G0[i]==1))return false})}
-let emit=null,grown=0;
+let emit=null,grown=0,lotsOk=0;
 function add(t,x,z,r=0,v=0,e=0,D=0){const o={id:nid++,t,x,z,r:r&3,v,e:e>Date.now()?e:0,D};if(o.e)o.D=D||secOf(t);objs.set(o.id,o);cells(t,x,z,o.r,(X,Z)=>{occ[ix(X,Z)]=o.id});link(o);relinkF(o);emit=null;return o}
 function rem(o){const fi=FX.findIndex(f=>f.o===o&&!f.del);if(fi>=0){sc.remove(FX[fi].g);FX.splice(fi,1)}objs.delete(o.id);cells(o.t,o.x,o.z,o.r,(X,Z)=>{occ[ix(X,Z)]=0});unlink(o);relinkF(o);emit=null}
 function setO(x,z,v){const i=ix(x,z),ob=objs.get(occ[i]);if(ob&&ob.t.on!='any')return false;const c=O0[i];if(v&&(isRail(v)&&isRoad(c)||isRoad(v)&&isRail(c)))v=6;if(c==v)return false;O0[i]=v;mark(x,z);roadsD=true;return true}
@@ -149,14 +149,14 @@ const dirOf=a=>{let b=0,bd=-9;for(let d=0;d<4;d++){const q=Math.sin(a)*DX[d]+Mat
 const gIx=ix,gCan=can,gAdd=add; // дайын қала құрастырғышқа
 const rle=a=>{let s='',i=0;while(i<a.length){let n=1;while(a[i+n]==a[i]&&n<4096)n++;s+=a[i].toString(36)+(n>1?n:'')+'.';i+=n}return s};
 const unrle=(s,a)=>{let i=0;a.fill(0);for(const p of s.split('.')){if(!p)continue;const v=parseInt(p[0],36)||0,n=+p.slice(1)||1;for(let k=0;k<n&&i<a.length;k++)a[i++]=v}};
-const ser=()=>({v:2,y:1,n:$('cname').value,l:[...land].join(''),g:rle(G0),o:rle(O0),b:[...objs.values()].map(o=>o.e?[o.t.id,o.x,o.z,o.r,o.v,Math.round(o.e/1000),o.D]:[o.t.id,o.x,o.z,o.r,o.v]),c:Traf.save(),a:Air.save(),pk:Park.save(),hm:Hero.home||0,gw:grown});
+const ser=()=>({v:2,y:1,n:$('cname').value,l:[...land].join(''),g:rle(G0),o:rle(O0),b:[...objs.values()].map(o=>o.e?[o.t.id,o.x,o.z,o.r,o.v,Math.round(o.e/1000),o.D]:[o.t.id,o.x,o.z,o.r,o.v]),c:Traf.save(),a:Air.save(),pk:Park.save(),hm:Hero.home||0,gw:grown,lr:lotsOk});
 function load(d){const g=new Uint8Array(N0*N0),o=new Uint8Array(N0*N0),D=d.v==2?0:48;
   // 1-нұсқадағы қала 64×64 болатын: жаңа картаның ортасына көшіреміз
   if(D)for(const[s,a]of[[d.g,g],[d.o,o]]){const q=new Uint8Array(4096);unrle(s||'',q);for(let i=0;i<4096;i++)a[((i>>6)+D)*N0+(i&63)+D]=q[i]}else{unrle(d.g||'',g);unrle(d.o||'',o)}
   const L=[];if(!D&&typeof d.l=='string')for(let k=0;k<land.length;k++)if(d.l[k]=='1')L.push(k);const LL=L.length?L:LAND0;if(LL.length!=land.reduce((a,v)=>a+v,0)||LL.some(k=>!land[k])){const was=land.slice();setLand(LL);land.forEach((v,k)=>{if(v!=was[k])for(const n of[k,...ln(k)])if(land[n]){const X=(n%NC)*CH,Z=(n/NC|0)*CH;for(let z=Z;z<Z+CH;z++)for(let x=X;x<X+CH;x++)dirtyC.add(ix(x,z))}})}
   for(let i=0;i<g.length;i++){if(g[i]>=BASES.length)g[i]=0;if(o[i]>=OVERS.length)o[i]=0;if(g[i]!=G0[i]||o[i]!=O0[i]){G0[i]=g[i];O0[i]=o[i];mark(i%N0,i/N0|0)}}FX.splice(0).forEach(f=>sc.remove(f.g));
   for(const b of B.values()){b.set.clear();b.bs.clear()}Site.dirty=true;for(const k of B.keys())dirtyK.add(k);objs.clear();occ.fill(0);Fauna.dirty=true;for(const q of d.b||[]){const t=BY[q[0]],x=(q[1]|0)+D,z=(q[2]|0)+D,r=q[3]&3;if(t&&cells(t,x,z,r,(X,Z)=>inb(X,Z)&&!occ[ix(X,Z)]))add(t,x,z,r,q[4]|0,(+q[5]||0)*1000,+q[6]||0)}
-  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Traf.restore(d.c||[]);Park.restore(d.pk);Hero.home=Array.isArray(d.hm)?d.hm:null;grown=d.gw|0;Air.restore(d.a,d.v!=2||!d.a);seaFit();
+  if(d.n)$('cname').value=String(d.n).slice(0,22);roadsD=true;emit=null;Crash.clear();Police.clear();if(Deep.cur)Deep.shut();lotsOk=d.lr|0;Traf.restore(d.c||[]);Park.restore(d.pk);Hero.home=Array.isArray(d.hm)?d.hm:null;grown=d.gw|0;Air.restore(d.a,d.v!=2||!d.a);seaFit();
   // бұрын салынған ирек, қабаттасқан жолдар бір рет түзуленеді
   load.tidy=0;if(!d.y&&d.o)load.tidy=Roads.tidy()}
 // көпір қоршауы
@@ -224,4 +224,4 @@ function frame(ms){requestAnimationFrame(frame);tune(ms-last);const dt=Math.min(
   const q=TIMES[env.time],k=1-Math.exp(-dt*1.6),dk=env.weather=='ashyq'?1:.8;cur.s.lerp(tmpC.set(q.s),k);cur.h.lerp(tmpC.set(q.h),k);cur.g.lerp(tmpC.set(q.g),k);cur.w.lerp(tmpC.set(q.w),k);cur.z.lerp(tmpC.set(q.z),k);const gl=env.weather=='ashyq'?0:1;gloom+=(gl-gloom)*k;UN.uHor.value.copy(cur.w).lerp(tmpC.set(0x9aa4ad).multiplyScalar(1-cur.n*.8),gloom*.6);UN.uZen.value.copy(cur.z).lerp(tmpC.set(0x7f8a96).multiplyScalar(1-cur.n*.85),gloom*.7);UN.uDay.value=(1-cur.n*.96)*(1-gloom*.6);skyM.uniforms.T.value=T;skyM.uniforms.C.value=gloom;sc.fog.color.copy(UN.uHor.value);const cd=cam.position.distanceTo(V3.set(view.x,0,view.z));sc.fog.near=70+cd*1.1;sc.fog.far=560+cd*1.6;cur.si+=(q.si*dk-cur.si)*k;cur.hi+=(q.hi-cur.hi)*k;cur.n+=(q.n-cur.n)*k;
   sun.color.copy(cur.s);sun.intensity=cur.si;hemi.color.copy(cur.h);hemi.groundColor.copy(cur.g);hemi.intensity=cur.hi*(1+cur.n*(Hero.on||Drive.on?1.1:0));UN.uNight.value=cur.n;glMat.opacity=cur.n*.75;if(glM)glM.visible=cur.n>.05&&glM.count>0;
   for(const b of B.values())if(b.an.length&&b.set.size&&b.mats)for(const a of b.an){if(!a.mesh)continue;const s=a.a,g=s.osc?Math.sin(T*s.s*2)*s.osc:T*s.s;Eu.set(s.ax=='x'?g:0,s.ax=='y'?g:0,s.ax=='z'?g:0);M5.makeRotationFromEuler(Eu).setPosition(...s.p);for(let i=0;i<b.mats.length;i++)a.mesh.setMatrixAt(i,M4.multiplyMatrices(b.mats[i],M5));a.mesh.instanceMatrix.needsUpdate=true}
-  Drive.step(dt);Hero.step(dt,T);Park.step();Traf.step(dt);Air.step(dt,T);Fauna.step(dt,T);Sound.step(dt);Site.step(dt,T);sky(T);particles(dt,T);weather(dt,T);placeCam(dt);sunFollow();onFrame(dt,T);if(Hero.room){rd.shadowMap.needsUpdate=true;rd.render(Hero.scene,Hero.rc)}else{cull();rd.render(sc,cam)}}
+  Drive.step(dt);Hero.step(dt,T);Park.step();Crash.step(dt);Police.step(dt,T);Traf.step(dt);Air.step(dt,T);Fauna.step(dt,T);Sound.step(dt);Site.step(dt,T);sky(T);particles(dt,T);weather(dt,T);placeCam(dt);sunFollow();onFrame(dt,T);if(Hero.room){rd.shadowMap.needsUpdate=true;rd.render(Hero.scene,Hero.rc)}else{cull();rd.render(sc,cam)}}

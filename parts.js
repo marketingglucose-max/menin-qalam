@@ -28,7 +28,7 @@ const lampS=(b,x,y,z)=>{b.box(x,y,z-.02,.02,.02,.06,DK);b.box(x,y-.07,z,.045,.07
 const crate=(b,x,z,s=.16,c=0xc98f4e,y=0)=>{b.box(x,y,z,s,s,s,c);b.box(x,y+s*.42,z,s*1.05,s*.14,s*1.05,0x9a6633)};
 const bench=(b,x,z,ry=0,c=0xb5713c)=>b.at(x,0,z,ry,b=>{b.box(0,.1,0,.42,.03,.14,c);b.box(0,.17,-.07,.42,.1,.025,c);b.box(-.16,0,0,.03,.1,.12,DK);b.box(.16,0,0,.03,.1,.12,DK)});
 const umb=(b,x,z,c)=>{b.cyl(x,0,z,.012,.012,.42,0xffffff,5);b.cyl(x,.38,z,.25,.01,.14,c,8);b.cyl(x,.14,z,.11,.11,.02,W,8);for(const s of[-1,1])b.box(x+s*.18,0,z,.07,.1,.07,c)};
-const wheel4=(b,w,l,r=.045)=>{for(const x of[-1,1])for(const z of[-1,1])b.at(x*w,r,z*l,0,b=>{b.cyl(0,-.018,0,r,r,.036,0x24262d,12);b.cyl(0,x>0?-.022:.018,0,r*.62,r*.62,.005,0xe4e8ec,10);b.cyl(0,x>0?-.025:.022,0,r*.22,r*.22,.004,0x5a606a,6)},1,0,Math.PI/2)};
+let wheel4=(b,w,l,r=.045)=>{for(const x of[-1,1])for(const z of[-1,1])b.at(x*w,r,z*l,0,b=>{b.cyl(0,-.018,0,r,r,.036,0x24262d,12);b.cyl(0,x>0?-.022:.018,0,r*.62,r*.62,.005,0xe4e8ec,10);b.cyl(0,x>0?-.025:.022,0,r*.22,r*.22,.004,0x5a606a,6)},1,0,Math.PI/2)};
 // бүйір пішіні бойынша корпус: [[z,y],...] ені w; T — төбеге қарай тарылу
 const hull2=(b,p,w,col,fx=4,n=0)=>{const N=p.length;for(let i=0;i<N;i++){const a=p[i],c=p[(i+1)%N],wa=w-(a[2]||0),wc=w-(c[2]||0);b.quad([-wa,a[1],a[0]],[wa,a[1],a[0]],[wc,c[1],c[0]],[-wc,c[1],c[0]],col,fx)}for(const s of[-1,1])for(let i=1;i<N-1;i++){const q=[p[0],p[i],p[i+1]].map(k=>[s*(w-(k[2]||0)),k[1],k[0]]);s<0?b.tri(q[0],q[1],q[2],col,fx,.93,.93,.93):b.tri(q[0],q[2],q[1],col,fx,.93,.93,.93)}};
 // көліктер +z бағытына қарайды
