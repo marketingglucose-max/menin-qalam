@@ -124,3 +124,11 @@ body.foot #nb,body.menu #nb{display:none}
 #dp[hidden]{display:none}#dp,#dv{position:absolute;inset:0}#dv{touch-action:none}#dp button{position:absolute;top:12px;height:48px;padding:0 16px;border-radius:15px;background:rgba(6,34,42,.8);color:#fff;font-size:15px;font-weight:800;margin-top:env(safe-area-inset-top)}#dp button:hover{background:rgba(16,66,78,.9)}#df{right:70px}#dl{right:222px}
 body.deep #pv,body.deep #ph,body.deep #pm,body.deep #pl,body.deep #nb,body.deep #hu,body.deep #act,body.deep #say,body.deep #cab{display:none!important}body.deep #pn{pointer-events:none;background:rgba(6,34,42,.78)}body.deep #hint{top:76px}
 @media(max-width:700px){#dp button{top:74px;height:44px;padding:0 13px;font-size:14px}#df{right:auto;left:12px}#dl{right:12px}body.deep #hint{top:132px}body.deep #pn{max-width:calc(100vw - 84px)}}
+
+/* Графика сатылары */
+#kc,#kr,#kl{position:fixed;z-index:5;pointer-events:none}#kc[hidden],#kr[hidden],#kl[hidden],#kp[hidden]{display:none}#kc{left:50%;bottom:118px;transform:translateX(-50%);background:rgba(10,20,26,.8);color:#fff;font-weight:800;font-size:14px;padding:8px 15px;border-radius:12px;white-space:nowrap}
+#kr{left:50%;top:66px;transform:translateX(-50%);background:rgba(10,20,26,.72);color:#fff;font-weight:900;font-size:17px;padding:7px 16px;border-radius:12px;white-space:nowrap;margin-top:env(safe-area-inset-top)}
+#kl{left:0;right:0;top:46%;display:flex}#kl i{width:50%;text-align:center;font-style:normal;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 8px #000}
+#kp,#kv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);max-height:84vh;overflow:auto;padding:16px 18px;z-index:12;display:grid;gap:10px}#kp h3{margin:0;font-size:17px}#kp table{width:100%;border-collapse:collapse}#kp td{padding:5px 0;font-weight:800;font-size:15px}#kp td+td{text-align:right;font-variant-numeric:tabular-nums}#kp tr:last-child td{border-top:2px solid rgba(0,0,0,.15)}#kp p{margin:0;font-size:14px}
+.kb{display:grid;gap:8px;margin-top:10px}body.photo #kc,body.photo #kr{display:none}
+@media(max-width:700px){#kr{left:auto;right:12px;top:78px;transform:none;font-size:14px;padding:8px 12px}#kc{bottom:262px}}

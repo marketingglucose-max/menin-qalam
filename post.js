@@ -16,10 +16,11 @@ const Post=(()=>{
   // фокус: жаяуда — кейіпкер, көлікте — көлік, жоғарыдан — экран ортасы
   function focus(dt){const V=new THREE.Vector3(),q=Hero.on?Hero.pos:Drive.on?Drive.c:view;V.set(q.x,q.y||q.gy||0,q.z).sub(cam.position);const f=Math.max(.35,V.dot(cam.getWorldDirection(V3)));const mvd=Math.hypot(q.x-lx,q.z-lz);lx=q.x;lz=q.z;still=mvd>.002?0:still+dt;const fp=Hero.on&&f<.4,u=h/800;
     const a=fp||Qar.cam?0:Hero.on?(still>2.5?5.5:2):Drive.on?1.3:f<9?4:f<26?1.7:1;U.A.value+=(a*u-U.A.value)*Math.min(1,dt*1.6);U.F.value+=((fp?2:f)-U.F.value)*Math.min(1,dt*7)}
-  function draw(dt){Lamp.step(dt);if(!ok||env.gfx===0){PU.on.value=0;pM.material.depthTest=true;rd.render(sc,cam);rd.autoClear=false;rd.render(ps8,cam);rd.autoClear=true;return}
-    size();focus(dt);Post.busy=1;rd.setRenderTarget(A);rd.render(sc,cam);Post.busy=0;U.t.value=A.texture;U.px.value.set(1/w,1/h);const dof=U.A.value>.5;
-    if(dof){pass(dn,B);U.b.value=B.texture;U.A.value/=2;U.px.value.set(1/w,1/h);pass(bl,C);U.A.value*=2;U.b.value=C.texture}else U.b.value=A.texture;U.k.value=dof?1:0;pass(cp,null);
+  function draw(dt){Lamp.step(dt);if(!ok||env.gfx===0){PU.on.value=0;pM.material.depthTest=true;KU.uKs.value=Kino.st;KU.uHd.value=KU.uRm.value=0;rd.render(sc,cam);Kino.note();rd.autoClear=false;rd.render(ps8,cam);rd.autoClear=true;return}
+    const K=Kino.st>1;size();focus(dt);Post.busy=1;if(K)Kino.pre();else{KU.uHd.value=KU.uRm.value=KU.uCp.value.w=0}rd.setRenderTarget(A);rd.render(sc,cam);Kino.note();Kino.mark('Негізгі сурет');Post.busy=0;const out=K?Kino.target(w,h):null;U.t.value=A.texture;U.px.value.set(1/w,1/h);const dof=U.A.value>.5;
+    if(dof){pass(dn,B);U.b.value=B.texture;U.A.value/=2;U.px.value.set(1/w,1/h);pass(bl,C);U.A.value*=2;U.b.value=C.texture}else U.b.value=A.texture;U.k.value=dof?1:0;pass(cp,out);
     PU.on.value=1;PU.t.value=A.texture;PU.px.value.set(1/w,1/h);pM.material.depthTest=false;if(pM.count){rd.autoClear=false;rd.render(ps8,cam);rd.autoClear=true}
+    if(K){Kino.mark('Фокус пен бөлшек');Kino.post(A)}
     if(!co){co=1;const e=rd.getContext().getError();if(e){ok=false}}}
   return{draw,busy:0,get ok(){return ok&&env.gfx!==0},off(){ok=false},U,dbg(){ok=true;co=1;A=null;draw(.01)}}})();
 // ---------- Шам мен фар: бір текше көлеңке картасы, тек жақын нысандар түседі ----------
