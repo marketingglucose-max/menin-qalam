@@ -119,3 +119,8 @@ body.menu #run,body.menu #jmp,body.menu #say{display:none!important}
 @media(pointer:fine){#nb{left:50%;right:auto;transform:translateX(-50%);bottom:22px;height:40px;pointer-events:none!important}#nb span::after{content:' · Shift';opacity:.7}}
 @media(max-height:480px){#nb{bottom:12px;right:190px}}
 body.foot #nb,body.menu #nb{display:none}
+
+/* Каспий түбі */
+#dp[hidden]{display:none}#dp,#dv{position:absolute;inset:0}#dv{touch-action:none}#dp button{position:absolute;top:12px;height:48px;padding:0 16px;border-radius:15px;background:rgba(6,34,42,.8);color:#fff;font-size:15px;font-weight:800;margin-top:env(safe-area-inset-top)}#dp button:hover{background:rgba(16,66,78,.9)}#df{right:70px}#dl{right:222px}
+body.deep #pv,body.deep #ph,body.deep #pm,body.deep #pl,body.deep #nb,body.deep #hu,body.deep #act,body.deep #say,body.deep #cab{display:none!important}body.deep #pn{pointer-events:none;background:rgba(6,34,42,.78)}body.deep #hint{top:76px}
+@media(max-width:700px){#dp button{top:74px;height:44px;padding:0 13px;font-size:14px}#df{right:auto;left:12px}#dl{right:12px}body.deep #hint{top:132px}body.deep #pn{max-width:calc(100vw - 84px)}}

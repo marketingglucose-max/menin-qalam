@@ -72,6 +72,11 @@ const Auto=(()=>{
     return S}
   // дөңгелек: жақын көліктерде бөлек айналады
   const wheelAt=(b,x,y,z,r)=>{if(b.wl){V3.set(x,y,z).applyMatrix4(b.m);b.wl.push([V3.x,V3.y,V3.z,r*Math.hypot(b.m.elements[4],b.m.elements[5],b.m.elements[6]),x<0?-1:1]);return}b.at(x,y,z,0,b=>{const o=x>0?-1:1,g=b.lite?10:14;b.cyl(0,-.015,0,r,r,.03,0x1b1c20,g);b.cyl(0,o>0?.0152:-.0165,0,r*.66,r*.66,.0013,0xb4bac0,10);b.cyl(0,o>0?.0166:-.018,0,r*.2,r*.2,.0013,0x5a606a,6)},1,0,Math.PI/2)};
+  // арбаның ағаш дөңгелегі: темір құрсау, 10 шабақ, күпшек; осі x бойымен
+  const woodG=b=>{const n=b.lite?12:24,R=(a,r,x)=>[x,Math.sin(a)*r,Math.cos(a)*r];for(let i=0;i<n;i++){const a=i/n*TAU,e=(i+1)/n*TAU,w=.1;
+      b.quad(R(a,1,-w),R(e,1,-w),R(e,1,w),R(a,1,w),0x4b4f55);b.quad(R(a,.8,w),R(e,.8,w),R(e,.8,-w),R(a,.8,-w),0x7a4c28);for(const s of[-1,1]){b.quad(R(a,.8,s*w),R(a,.95,s*w),R(e,.95,s*w),R(e,.8,s*w),0x8f5c32);b.quad(R(a,.95,s*w),R(a,1,s*w),R(e,1,s*w),R(e,.95,s*w),0x4b4f55)}}
+    const k=b.lite?6:10;for(let i=0;i<k;i++){const a=i/k*TAU;b.line(R(a,.14,0),R(a,.84,0),.042,0xb9824a)}b.at(0,0,0,0,b=>{b.cyl(0,-.2,0,.2,.2,.4,0x7a4c28,12);b.cyl(0,-.23,0,.1,.1,.46,0x4b4f55,10)},1,0,Math.PI/2)};
+  const woodAt=(b,x,y,z,r)=>{if(b.wl){V3.set(x,y,z).applyMatrix4(b.m);b.wl.push([V3.x,V3.y,V3.z,r*Math.hypot(b.m.elements[4],b.m.elements[5],b.m.elements[6]),1,1]);return}b.at(x,y,z,0,woodG,r)};
   // бірлік дөңгелек (радиусы 1, сырты +x)
   const wheelG=()=>gOf(b=>b.at(0,0,0,0,b=>{const T=0x191a1d,A=0xc3c9ce,n=22;b.lathe(0,-.4,0,[[.78,0],[.95,.03],[1,.12],[1,.66],[.95,.76],[.8,.8],[.7,.79],[.66,.62]],T,n);for(let i=0;i<n;i++){const a=i/n*TAU,e=(i+.5)/n*TAU;b.quad([Math.cos(a)*1.004,-.24,Math.sin(a)*1.004],[Math.cos(a)*1.004,.22,Math.sin(a)*1.004],[Math.cos(e)*1.004,.22,Math.sin(e)*1.004],[Math.cos(e)*1.004,-.24,Math.sin(e)*1.004],0x101114)}
     b.cyl(0,.1,0,.68,.68,.02,0x24272b,18);b.cyl(0,.13,0,.42,.42,.03,0x7d848a,14);b.ring(0,.34,0,.665,.035,A,20);for(let i=0;i<5;i++){const a=i/5*TAU,p=[Math.cos(a),Math.sin(a)],q=[-p[1],p[0]],P=(r,w,y)=>[p[0]*r+q[0]*w,y,p[1]*r+q[1]*w];b.quad(P(.12,.1,.36),P(.12,-.1,.36),P(.66,-.075,.33),P(.66,.075,.33),A,4);for(const s of[-1,1])b.quad(P(.12,.1*s,.36),P(.66,.075*s,.33),P(.66,.075*s,.24),P(.12,.1*s,.24),0x8d949a,4)}b.cyl(0,.24,0,.16,.14,.15,A,10,4)},1,0,-Math.PI/2));
@@ -83,6 +88,6 @@ const Auto=(()=>{
     if(k=='police'){for(const s of[-1,1]){const d=s>0?1:3;b.rect(s*.1016,.063,-.012,d,.196,.02,0x1c4a9c);b.rect(s*.1018,.0845,-.012,d,.196,.0028,0xf2b52a);if(!b.lite)txt(b,'ПОЛИЦИЯ',s*.1022,.0675,-.012,d,.011,0xffffff);for(let i=0;i<2;i++)b.line([s*.03,.074,.262],[s*.03,.045,.262],.002,BLK)}b.box(0,H+.002,-.045,.118,.0035,.03,BLK);b.box(0,H+.0055,-.045,.03,.012,.026,0xe8ecee);b.box(-.038,H+.0055,-.045,.044,.0145,.026,0x2a6bff,3);b.box(.038,H+.0055,-.045,.044,.0145,.026,0xff2f28,3);b.box(0,.05,.263,.074,.004,.004,BLK);b.rect(0,.1055,.17,0,.001,.001,BLK)}
     if(k=='pickup'){b.box(0,.092,-.193,.178,.003,.176,0x24272b);for(const s of[-1,1])b.box(s*.0935,.092,-.193,.012,.0395,.178,c,4);b.box(0,.092,-.1065,.19,.04,.006,c,4);b.box(0,.092,-.2845,.19,.0395,.007,c,4);if(!b.lite){b.limb([-.075,.133,-.112],[-.066,.205,-.098],.0035,.0035,BLK,6);b.limb([.075,.133,-.112],[.066,.205,-.098],.0035,.0035,BLK,6);b.limb([-.066,.205,-.098],[.066,.205,-.098],.0035,.0035,BLK,6)}}}
   const old=car;
-  return{TY,wheelAt,wheelG,body(b,c,k){const S=body(b,c,k);extra(b,c,k,S);return S},old}})();
+  return{TY,wheelAt,wheelG,woodAt,woodG:()=>gOf(woodG),body(b,c,k){const S=body(b,c,k);extra(b,c,k,S);return S},old}})();
 {const o=Auto.old;car=function(b,c=RD,k='sedan'){if(!Auto.TY[k])return o(b,c,k);if(k=='police')c=0xf3f5f6;Auto.body(b,c,k)};
  wheel4=(b,w,l,r=.045)=>{for(const x of[-1,1])for(const z of[-1,1])Auto.wheelAt(b,x*w,r,z*l,r)}}
