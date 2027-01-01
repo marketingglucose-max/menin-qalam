@@ -5,14 +5,13 @@ const TAU=Math.PI*2;
 class Geo{
   constructor(){this.p=[];this.n=[];this.c=[];this.f=[];this.m=new THREE.Matrix4();this.seed=7;if(Geo.lod){this.lite=1;this.lo=Geo.lod}}
   // алыс үлгіде көзге ілінбейтін ұсақ бөлшек салынбайды
-  sm(a){const e=this.m.elements;return a*Math.hypot(e[0],e[1],e[2])<this.lo}
+  sm(a){const e=this.m.elements;return a*Math.sqrt(e[0]*e[0]+e[1]*e[1]+e[2]*e[2])<this.lo}
   rnd(){this.seed=(this.seed*16807)%2147483647;return this.seed/2147483647}
   v(a,n,col,k,fx){
-    const e=this.m.elements,[x,y,z]=a,[i,j,l]=n;
-    this.p.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);
-    const a1=e[0]*i+e[4]*j+e[8]*l,b1=e[1]*i+e[5]*j+e[9]*l,c1=e[2]*i+e[6]*j+e[10]*l,q=Math.hypot(a1,b1,c1)||1;
-    this.n.push(a1/q,b1/q,c1/q);
-    this.c.push((col>>16&255)/255*k,(col>>8&255)/255*k,(col&255)/255*k);this.f.push(fx)
+    const e=this.m.elements,x=a[0],y=a[1],z=a[2],i=n[0],j=n[1],l=n[2],p=this.p,o=this.n,c=this.c;
+    p.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);
+    const a1=e[0]*i+e[4]*j+e[8]*l,b1=e[1]*i+e[5]*j+e[9]*l,c1=e[2]*i+e[6]*j+e[10]*l,q=1/(Math.sqrt(a1*a1+b1*b1+c1*c1)||1),h=k/255;
+    o.push(a1*q,b1*q,c1*q);c.push((col>>16&255)*h,(col>>8&255)*h,(col&255)*h);this.f.push(fx)
   }
   tri(a,b,c,col,fx=0,ka=1,kb=1,kc=1,ns){
     let n;if(!ns){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];

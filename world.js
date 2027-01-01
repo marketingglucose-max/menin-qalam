@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i),MOB=matchMedia('(pointer:coarse)').matches,HF=N0/2;if(MOB)Geo.q=.5; // телефонда жапырақ саны азырақ
 
 const rd=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,powerPreference:'high-performance'});
-rd.setPixelRatio(Math.min(devicePixelRatio||1,1.5));rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;rd.shadowMap.autoUpdate=false;
+rd.debug.checkShaderErrors=location.hostname=='localhost';rd.setPixelRatio(Math.min(devicePixelRatio||1,1.5));rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;rd.shadowMap.autoUpdate=false;
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,1,1500);
 const view={x:0,y:0,z:0,yaw:.45,pitch:.29,dist:38},goal={...view};
 const UN={uNight:{value:0},uLeaf:{value:new THREE.Vector3(1,1,1)},uMix:{value:0},uSnow:{value:0},uAut:{value:0},uHor:{value:new THREE.Color(0xcfdfe8)},uZen:{value:new THREE.Color(0x5a8fc4)},uSun:{value:new THREE.Vector3(-.46,.8,.4).normalize()},uDay:{value:1}};
@@ -252,7 +252,7 @@ function fxStep(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i],o=f.o;f.t+=dt;
     if(u>=1){sc.remove(f.g);FX.splice(i,1);if(!f.del){o.h=0;if(objs.has(o.id))dirtyK.add(o.k)}}}}
 let last=0,autoT=0,gloom=0,onFrame=()=>{};
 // баяу құрылғыда анықтықты өзі түсіреді
-let pr=rd.getPixelRatio(),fN=0,fS=0;const tune=d=>{if(d>250||document.hidden){fN=fS=0;return}fN++;fS+=d;if(fN<90)return;const a=fS/fN;fN=fS=0;if(a>37){if(pr>1){pr=Math.max(1,pr-.25);rd.setPixelRatio(pr);resize()}else Post.off()}};
+let pr=rd.getPixelRatio(),lag=0,fN=0,fS=0;const tune=d=>{if(d>250||document.hidden){fN=fS=0;return}fN++;fS+=d;if(fN<90)return;const a=fS/fN;fN=fS=0;if(a>37){if(pr>1){pr=Math.max(1,pr-.25);rd.setPixelRatio(pr);resize()}else if(++lag>3)Post.off()}else lag=0};
 function frame(ms){requestAnimationFrame(frame);tune(ms-last);const dt=Math.min(.05,(ms-last)/1000||.016),T=ms/1000;last=ms;
   flushGround(!ready?34:dirtyC.size<1500?8:12);if(!dirtyC.size)chunkLod(dt);if(dirtyK.size){let n=0;for(const k of dirtyK){dirtyK.delete(k);rebuild(k);if(++n>60)break}rd.shadowMap.needsUpdate=true}if(roadsD){scanRoads();Traf.scan()}fxStep(dt);
   if(env.auto){autoT+=dt;if(autoT>35){autoT=0;const k=Object.keys(TIMES);env.time=k[(k.indexOf(env.time)+1)%4];dayUI()}}

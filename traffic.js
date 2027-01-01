@@ -43,9 +43,9 @@ const Traf=(()=>{
     railScan(T);
   }
   // үлкен қалада алыстағы көлік пен жаяу адам көрінбейтін жақын көшеге ауысады, айналаңыз әрдайым қыз-қыз қайнайды
-  let mvT=0;function gather(dt){if((mvT-=dt)>0)return;mvT=.35;if(roadL.length<3500)return;const X=view.x+HF,Z=view.z+HF,R=Math.max(46,Math.min(150,view.dist*1.25)),hid=(x,z)=>{V3.set(x-HF,.2,z-HF).project(cam);return V3.z>1||Math.abs(V3.x)>1.15||Math.abs(V3.y)>1.15||Math.hypot(x-HF-cam.position.x,z-HF-cam.position.z)>34+view.dist*.4},rnd=()=>{const a=Math.random()*TAU,r=R*(.25+Math.random()*.65);return[Math.floor(X+Math.cos(a)*r),Math.floor(Z+Math.sin(a)*r)]};
-    let n=0;for(let i=0;i<cars.length&&n<4;i++){const c=cars[i];if(c.own)continue;const p=c.P[0];if(Math.hypot(p.x-X,p.z-Z)<R*1.25||!hid(p.x,p.z))continue;for(let t=0;t<14;t++){const[x,z]=rnd();if(!isR(x,z)||JN[ix(x,z)]||!hid(x,z))continue;const e=spawnAt(c.k,x,z,Math.random()*4|0);if(e){e.v=e.vm*.6;rel(c,()=>true);cars.splice(cars.indexOf(c),1);n++;i--}break}}
-    n=0;for(const p of walk){if(n>5)break;if(p.fg||Math.hypot(p.x-X,p.z-Z)<R*.8||!hid(p.x,p.z))continue;for(let t=0;t<14;t++){const a=Math.random()*TAU,r=4+Math.random()*R*.5,x=Math.floor(X+Math.cos(a)*r),z=Math.floor(Z+Math.sin(a)*r);if(!isP(x,z)||!hid(x,z))continue;p.x=p.X=x;p.z=p.Z=z;p.K=p.k;p.cr=-1;if(next(p,true))p.u=p.go?Math.random():0;n++;break}}}
+  let mvT=0;function gather(dt){if((mvT-=dt)>0)return;mvT=.35;const BG=roadL.length>=3500,X=view.x+HF,Z=view.z+HF,R=Math.max(46,Math.min(150,view.dist*1.25)),hid=(x,z)=>{V3.set(x-HF,.2,z-HF).project(cam);return V3.z>1||Math.abs(V3.x)>1.15||Math.abs(V3.y)>1.15||Math.hypot(x-HF-cam.position.x,z-HF-cam.position.z)>34+view.dist*.4},rnd=()=>{const a=Math.random()*TAU,r=R*(.25+Math.random()*.65);return[Math.floor(X+Math.cos(a)*r),Math.floor(Z+Math.sin(a)*r)]};
+    let n=0;for(let i=0;i<cars.length&&n<4;i++){const c=cars[i];if(c.own)continue;const p=c.P[0];const st=c.tt>15&&(hid(p.x,p.z)||c.tt>32&&Math.hypot(p.x-HF-cam.position.x,p.z-HF-cam.position.z)>16);if(!st&&(!BG||Math.hypot(p.x-X,p.z-Z)<R*1.25||!hid(p.x,p.z)))continue;for(let t=0;t<14;t++){const[x,z]=rnd();if(!isR(x,z)||JN[ix(x,z)]||!hid(x,z))continue;const e=spawnAt(c.k,x,z,Math.random()*4|0);if(e){e.v=e.vm*.6;rel(c,()=>true);cars.splice(cars.indexOf(c),1);n++;i--}break}}
+    if(!BG)return;n=0;for(const p of walk){if(n>5)break;if(p.fg||Math.hypot(p.x-X,p.z-Z)<R*.8||!hid(p.x,p.z))continue;for(let t=0;t<14;t++){const a=Math.random()*TAU,r=4+Math.random()*R*.5,x=Math.floor(X+Math.cos(a)*r),z=Math.floor(Z+Math.sin(a)*r);if(!isP(x,z)||!hid(x,z))continue;p.x=p.X=x;p.z=p.Z=z;p.K=p.k;p.cr=-1;if(next(p,true))p.u=p.go?Math.random():0;n++;break}}}
   // ---------- көлік қою ----------
   function put(c){cars.push(c);const i=ci(c.P[0]);cc.has(i)?cc.get(i).push(c):cc.set(i,[c]);c.i0=i;c.d0=c.P[0].din;c.s0=c.s}
   function where(c){const p=c.P[0];return bez(p,p.din,p.dout<0?p.din:p.dout,LN,Math.min(1,c.s/len(p)))}
@@ -95,7 +95,7 @@ const Traf=(()=>{
     d=L0-c.s;for(let i=1;i<3&&c.P[i];i++){const q=c.P[i];if(!JN[ci(q)]&&uturn(q)&&!uFree(q,c)){S=Math.min(S,d-.03-c.L/2);break}d+=len(q)}
     if(!c.P[1])S=Math.min(S,L0-c.s-c.L/2);S=Math.max(0,S);
     const turn=q=>q&&q.dout!=q.din,sk=.72+.56*SPD(),vm=turn(p)||turn(c.P[1])&&L0-c.s<.34?Math.min(.86,c.vm*sk*.6):c.vm*sk,v0=c.v;c.v=Math.min(v0<=vm?Math.min(vm,v0+1.9*dt):Math.max(vm,v0-3.2*dt),Math.sqrt(4.2*S));const mv=Math.min(S,c.v*dt);
-    c.s+=mv;c.w=c.v<.04?c.w+dt:0;for(const e of c.R)e.d-=mv;for(const e of c.cl)e.d-=mv;rel(c,e=>e.d<=0);c.cl=c.cl.filter(e=>e.d>0);
+    c.s+=mv;c.w=c.v<.04?c.w+dt:0;c.tt=c.v<.04?(c.tt||0)+dt:0;for(const e of c.R)e.d-=mv;for(const e of c.cl)e.d-=mv;rel(c,e=>e.d<=0);c.cl=c.cl.filter(e=>e.d>0);
     if(c.s>=L0&&c.P[1]){c.s-=L0;c.P.shift()}
     // ұзақ тұрып қалса, басқа бағыт таңдайды
     if(c.w>7&&!c.y&&!c.R.length&&c.P.length>1){c.w=3;const i=JN[ci(c.P[1])]?1:2,q=c.P[i];if(q&&JN[ci(q)]){const m=LK[ci(q)],o=[0,1,2,3].filter(d=>m>>d&1&&d!=q.dout&&d!=(q.din+2)%4);if(o.length){c.P.length=i+1;c.P[i]={...q,dout:o[Math.random()*o.length|0]}}}}
