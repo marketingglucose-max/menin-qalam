@@ -102,12 +102,12 @@ const Drive=(()=>{
     if(cam.fov!=F||cam.near!=.04){cam.fov=F;cam.near=.04;cam.updateProjectionMatrix()}cam.position.copy(cp.e);if(Crash.shake>0&&p.ty=='car'){const q=Crash.shake*Crash.shake*.035;cam.position.x+=(Math.random()-.5)*q;cam.position.y+=(Math.random()-.5)*q;cam.position.z+=(Math.random()-.5)*q}cam.up.set(0,1,0);cam.lookAt(cp.l);cam.updateMatrixWorld();view.x=p.x;view.z=p.z;view.y=0;return true}
   // ---------- көрініс батырмасы, сигнал ----------
   function setMode(m){mode=m;LS.set('cam',m);const on=m==0&&(c||Air.pil);if(on)cabin(c?c.ty:'air');cab.hidden=!on;$('pv').innerHTML=SV(IC[m?'cabin':'roof'])+(m?'Әйнектен':c?'Төбеден':'Сырттан');if(c&&c.ty=='train')c.t.hide=m==0}
-  const horn=()=>{if(c)Sound.horn(c.ty)};
+  const horn=()=>{if(c){Sound.horn(c.ty);Fauna.scare(c.x,c.z,4.5,.95)}};
   $('pv').onclick=()=>setMode(mode?0:1);$('ph').onclick=horn;const px=$('px').onclick;$('px').onclick=()=>c?leave():px();const repts=()=>{if(c)c.pts=Math.abs(c.gy||0)>.2?null:body(c.x,c.z,c.a,c.L)};
   // ---------- көлік таңдау ----------
   const dist=q=>Math.hypot(q.x-goal.x,q.z-goal.z),near=L=>L.sort((a,b)=>dist(a)-dist(b))[0];
   const loc=q=>({x:q[0],z:q[1]});
-  function pick(t){if(t.id=='_t'){const q=near(Traf.trains.filter(q=>q.x!==undefined));if(!q)return hint('Әзірге пойыз жоқ. Кемінде 9 ұяшықтан тұратын теміржол салыңыз',5000);train(q);return}
+  function pick(t){if(t.id=='_a'){if(Drive.on)leave();if(!Hero.on)Hero.start();const p=Hero.pos;Steed.place(p.x,p.z,p.a);Hero.mountUp();return}if(t.id=='_t'){const q=near(Traf.trains.filter(q=>q.x!==undefined));if(!q)return hint('Әзірге пойыз жоқ. Кемінде 9 ұяшықтан тұратын теміржол салыңыз',5000);train(q);return}
     if(t.air){const q=near(Air.list.filter(q=>q.t==t));if(q)Air.pilot(q);return}
     if(TY.BOAT.includes(t.id)){let o=near([...objs.values()].filter(o=>o.t==t&&!o.e).map(o=>({x:o.x-HF,z:o.z-HF,o})));if(!o){const X=Math.round(goal.x+HF),Z=Math.round(goal.z+HF);let b=null,bd=1e9;for(let z=0;z<N0;z++)for(let x=0;x<N0;x++){const e=(x-X)**2+(z-Z)**2;if(G0[ix(x,z)]==1&&e<bd&&can(t,x,z,0)){bd=e;b=[x,z]}}if(!b)return hint('Алдымен өзен не көл салыңыз: «Құрастыру» → «Су»',5000);push();o={o:add(t,b[0],b[1],0,0)};changed()}boat(o.o);return}
     const m=near(Traf.cars.filter(q=>q.own&&q.own.t==t&&q.pos).map(q=>({...loc(q.pos),q})));if(m){car(m.q);return}
@@ -115,5 +115,6 @@ const Drive=(()=>{
     // қалада жоқ болса, ең жақын жолға жаңасын қояды
     let b=null,bd=1e9;const X=goal.x+HF,Z=goal.z+HF,J=Traf.dbg.JN;for(let i=0;i<O0.length;i++)if(isRoad(O0[i])&&!J[i]){const e=(i%N0-X)**2+((i/N0|0)-Z)**2;if(e<bd){bd=e;b=i}}if(b===null)return hint('Алдымен «Жол» батырмасымен асфальт жол салыңыз',5000);push();const w=Traf.place(t,0,b%N0,b/N0|0,1);if(w.c){changed();w.c.pos=Traf.where(w.c);car(w.c)}else{Traf.drop(w);UD.pop();hint('Жақын жолда бос орын жоқ, қайта басып көріңіз')}}
   const TRN={id:'_t',name:'Пойыз',w:1,d:1,cat:'kol',fn:b=>loco(b),drive:1};
-  function panel(){const L=$('gol');const A=[...new Map(Air.list.map(q=>[q.t.id,q.t])).values()],T=[...ITEMS.filter(t=>t.drive),TRN,...TY.BOAT.map(i=>BY[i]),...A];L.replaceChildren(...T.map(t=>{const b=el(`<button class="card"><canvas width="${TW}" height="${TH}"></canvas><span></span><em></em></button>`);b.children[1].textContent=t.name;b.t=t;b.lb=t.air?'ұшу':'айдау';b.onclick=()=>{pops();pick(t)};need.push(b);return b}));L.scrollTop=0}
+  const ATN={id:'_a',name:'Ат',w:1,d:1,cat:'jan',fn:b=>ANIMALS.horse(b),drive:1};
+  function panel(){const L=$('gol');const A=[...new Map(Air.list.map(q=>[q.t.id,q.t])).values()],T=[ATN,...ITEMS.filter(t=>t.drive),TRN,...TY.BOAT.map(i=>BY[i]),...A];L.replaceChildren(...T.map(t=>{const b=el(`<button class="card"><canvas width="${TW}" height="${TH}"></canvas><span></span><em></em></button>`);b.children[1].textContent=t.name;b.t=t;b.lb=t.air?'ұшу':'айдау';b.onclick=()=>{pops();pick(t)};need.push(b);return b}));L.scrollTop=0}
   return{stand,repts,car,parked,train,boat,leave,step,camera,setMode,horn,panel,pick,dash,isBoat:t=>TY.BOAT.includes(t.id),get on(){return!!c},get c(){return c},get mode(){return mode},set _m(v){mode=v}}})();

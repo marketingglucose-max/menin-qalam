@@ -48,6 +48,7 @@ const Fig=(()=>{
   function pose(F,k,v=0,dt=.016,t=0){const P={h:.9,bx:0,by:0,bz:0,hx:0,hy:0,a:[[.02,0,-.09,-.12],[.02,0,.09,-.12]],l:[[0,0],[0,0]]};const s=Math.sin(F.ph),c=Math.cos(F.ph);
     if(k=='go'){const r=Math.min(1,Math.max(0,(v-.5)/.5)),A=.42+r*.42;P.h=.9-.012-r*.03+Math.abs(c)*(.018+r*.03);P.bx=.03+r*.2;P.by=s*.09;P.hy=-s*.07;for(const i of[0,1]){const q=i?-1:1,u=s*q,w=c*q;P.l[i]=[-u*A-(r*.12),Math.max(.05,(w>0?w:0)*(.75+r*.75)+.08)];P.a[i]=[u*A*(.8+r*.35),0,(i?1:-1)*(.08+r*.06),-.18-r*1.25-Math.max(0,-u)*.25]}}
     else if(k=='sit'){P.h=.5;P.l=[[-1.48,1.42],[-1.48,1.42]];P.a=[[-.55,0,-.06,-.75],[-.55,0,.06,-.75]];P.bx=-.04;P.hx=Math.sin(t*.7+F.ph)*.03;P.hy=Math.sin(t*.4+F.ph)*.16}
+    else if(k=='ride'){const g=Math.min(1,v);P.h=.86+Math.abs(s)*.02*g;P.l=[[-1.02,.98,-.4],[-1.02,.98,.4]];P.a=[[-.62+s*.08*g,.25,-.05,-.62],[-.62+s*.08*g,-.25,.05,-.62]];P.bx=.03+g*.3+c*.03*g;P.hx=-g*.14}
     else if(k=='drink'){P.a[1]=[-.75,-.35,.1,-1.75];P.bx=-.02;P.hx=-.08}
     else if(k=='sitdrink'){P.h=.5;P.l=[[-1.48,1.42],[-1.48,1.42]];P.a=[[-.55,0,-.06,-.75],[-.8,-.35,.1,-1.7]];P.hx=-.06}
     else if(k=='hold'){P.a[1]=[-.25,0,.08,-1.35]}
@@ -59,7 +60,7 @@ const Fig=(()=>{
     else if(k=='chute'){const m=Math.sin(t*1.7)*.12;P.a=[[-.2,0,-2.75,-.25],[-.2,0,2.75,-.25]];P.l=[[-.25+m,.5],[-.1-m,.4]]}
     else if(k=='lie'){P.h=.9}
     else{const b=Math.sin(t*1.7+F.ph)*.012;P.bx=b;P.hy=Math.sin(t*.43+F.ph)*.14;P.a[0][2]-=b;P.a[1][2]+=b}
-    const e=1-Math.exp(-dt*(k=='go'?22:11)),Q=(o,x,y,z)=>{o.rotation.x+=(x-o.rotation.x)*e;o.rotation.y+=(y-o.rotation.y)*e;o.rotation.z+=(z-o.rotation.z)*e};F.hip.position.y+=(P.h-F.hip.position.y)*e;Q(F.body,P.bx,P.by,P.bz);Q(F.head,P.hx-P.bx*.6,P.hy,0);for(const i of[0,1]){Q(F.arm[i].u,P.a[i][0],P.a[i][1],P.a[i][2]);Q(F.arm[i].f,P.a[i][3],0,0);Q(F.leg[i].u,P.l[i][0],0,0);Q(F.leg[i].f,P.l[i][1],0,0)}}
+    const e=1-Math.exp(-dt*(k=='go'?22:11)),Q=(o,x,y,z)=>{o.rotation.x+=(x-o.rotation.x)*e;o.rotation.y+=(y-o.rotation.y)*e;o.rotation.z+=(z-o.rotation.z)*e};F.hip.position.y+=(P.h-F.hip.position.y)*e;Q(F.body,P.bx,P.by,P.bz);Q(F.head,P.hx-P.bx*.6,P.hy,0);for(const i of[0,1]){Q(F.arm[i].u,P.a[i][0],P.a[i][1],P.a[i][2]);Q(F.arm[i].f,P.a[i][3],0,0);Q(F.leg[i].u,P.l[i][0],0,P.l[i][2]||0);Q(F.leg[i].f,P.l[i][1],0,0)}}
   const paint=(F,m)=>F.G.traverse(o=>{if(o.isMesh&&!o.keep)o.material=m});
   return{make,pose,paint}
 })();
