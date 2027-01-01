@@ -37,5 +37,6 @@ const Sound=(()=>{let M=null,L={},nb=null,tk=0,eng=null,nx={b:1,p:2,a:3,h:14,t:6
   function crash(v,x,z){wake();if(!AC||!M||!vol())return;const d=Math.hypot(x-view.x,z-view.z);if(d>12)return;const k=v*Math.pow(1-d/12,1.3);noise(.22+v*.35,k*1.5,2600,140);tone([120,46],.18+v*.12,k*.5,{type:'square',a:.004});if(v>.25)for(let i=0;i<6;i++)noise(.07,k*.5,5200,3000,'highpass',.03+i*.035+Math.random()*.03);if(v>1){noise(1.6,1.6*k/v,700,45);tone([70,28],1.1,.6*k/v,{a:.005})}}
   const siren=(v,i)=>{if(!AC||!M||!vol()||v<.02)return;tone(i?[640,1180]:[1180,640],.6,.05*v,{type:'triangle',a:.05})};
   function horn(k,v=.09){wake();if(!AC||!vol())return;const F=k=='train'?[311,370,466]:k=='boat'?[116,146]:[392,494];for(const f of F)tone([f*.97,f,f],k=='car'?.35:k=='train'?.9:1.3,v/F.length*1.6,{type:k=='car'?'square':'sawtooth',a:.04,form:[[f*2,1.2],[f,1]]})}
+  const rumble=()=>{wake();if(!AC||!vol())return;tone([46,40,34,30],5,.2,{type:'sawtooth',a:1.2,form:[[90,1],[160,.5]]})};
   const neigh=(v=.12)=>{wake();if(!AC||!vol())return;tone([620,980,900,720,760,560,480,330],1.25,v,{type:'sawtooth',a:.05,form:[[900,1],[1700,.7],[2600,.4]]})};
-  return{neigh,crash,siren,step,horn,init,wake,vol,tone,CALL,talk,get master(){return M},get C(){return C}}})();
+  return{neigh,rumble,crash,siren,step,horn,init,wake,vol,tone,CALL,talk,get master(){return M},get C(){return C}}})();
